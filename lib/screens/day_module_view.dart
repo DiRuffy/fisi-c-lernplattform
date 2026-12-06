@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../data/curriculum_data.dart';
 import '../models/course_models.dart';
 import '../providers/progress_provider.dart';
-import '../utils/ide_launcher.dart';
 import '../widgets/exercises/exercise_card_builder.dart';
 import '../widgets/theory_section_card.dart';
 
@@ -310,9 +309,9 @@ class _DayModuleViewState extends State<DayModuleView> {
               onSelectionChanged: (sel) => setState(() => _filter = sel.first),
             ),
             OutlinedButton.icon(
-              onPressed: () => IdeLauncher.openOnlineIde(context),
-              icon: const Icon(Icons.open_in_new_rounded, size: 17),
-              label: const Text('C-Compiler (online-ide.com)'),
+              onPressed: () => progress.selectNavIndex(12),
+              icon: const Icon(Icons.percent_rounded, size: 17),
+              label: const Text('%-Formatierer nachschlagen'),
             ),
           ],
         ),

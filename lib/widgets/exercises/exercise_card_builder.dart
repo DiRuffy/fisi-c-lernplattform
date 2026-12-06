@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/course_models.dart';
 import 'bug_finder_card.dart';
+import 'code_lab_card.dart';
 import 'exact_input_card.dart';
-import 'ide_practice_card.dart';
 import 'multiple_choice_card.dart';
 
 class ExerciseCardBuilder extends StatelessWidget {
@@ -39,10 +39,11 @@ class ExerciseCardBuilder extends StatelessWidget {
         exerciseNumber: exerciseNumber,
         isReviewMode: isReviewMode,
       ),
-      IdePracticeExercise ide => IdePracticeCard(
-        key: ValueKey('ide_${ide.id}_$isReviewMode'),
-        exercise: ide,
+      CodeLabExercise lab => CodeLabCard(
+        key: ValueKey('lab_${lab.id}_$isReviewMode'),
+        exercise: lab,
         exerciseNumber: exerciseNumber,
+        isReviewMode: isReviewMode,
       ),
     };
   }

@@ -15,13 +15,24 @@ enum ExerciseType {
   multipleChoice,
   exactInput,
   bugFinder,
-  idePractice,
+  codeLab,
+}
+
+class TheoryTable {
+  final List<String> headers;
+  final List<List<String>> rows;
+
+  const TheoryTable({
+    required this.headers,
+    required this.rows,
+  });
 }
 
 class TheorySection {
   final String title;
   final List<String> paragraphs;
   final List<String> bulletPoints;
+  final TheoryTable? table;
   final String? codeExample;
   final String? codeCaption;
   final CalloutType? calloutType;
@@ -32,6 +43,7 @@ class TheorySection {
     required this.title,
     required this.paragraphs,
     this.bulletPoints = const [],
+    this.table,
     this.codeExample,
     this.codeCaption,
     this.calloutType,
@@ -50,9 +62,21 @@ class McOption {
   });
 }
 
+class CodeCheckRule {
+  final String requirementLabel;
+  final String regExpPattern;
+  final String hintIfMissing;
+
+  const CodeCheckRule({
+    required this.requirementLabel,
+    required this.regExpPattern,
+    required this.hintIfMissing,
+  });
+}
+
 sealed class Exercise {
   final String id;
-  final int dayNumber; // Entspricht Kapitel 1..8 aus Übersicht 125
+  final int dayNumber;
   final String title;
   final int xp;
 
@@ -69,7 +93,7 @@ sealed class Exercise {
     ExerciseType.multipleChoice => 'Quiz-Check',
     ExerciseType.exactInput => 'Code & Output-Rätsel',
     ExerciseType.bugFinder => 'Finde den Bug!',
-    ExerciseType.idePractice => 'Online-IDE Challenge',
+    ExerciseType.codeLab => 'In-App Code-Labor',
   };
 }
 
@@ -154,31 +178,33 @@ class BugFinderExercise extends Exercise {
   String get buggyCode => buggyLines.join('\n');
 }
 
-class IdePracticeExercise extends Exercise {
+class CodeLabExercise extends Exercise {
   final String scenario;
-  final List<String> requirements;
+  final List<CodeCheckRule> checkRules;
   final String starterCode;
+  final String simulatedTerminalOutput;
   final String solutionCode;
   final String solutionExplanation;
 
-  const IdePracticeExercise({
+  const CodeLabExercise({
     required super.id,
     required super.dayNumber,
     required super.title,
     required this.scenario,
-    required this.requirements,
+    required this.checkRules,
     required this.starterCode,
+    required this.simulatedTerminalOutput,
     required this.solutionCode,
     required this.solutionExplanation,
     super.xp = 50,
   });
 
   @override
-  ExerciseType get type => ExerciseType.idePractice;
+  ExerciseType get type => ExerciseType.codeLab;
 }
 
 class CourseDay {
-  final int dayNumber; // Kapitelnummer 1..8
+  final int dayNumber;
   final String emoji;
   final String title;
   final String subtitle;
@@ -230,6 +256,26 @@ class Achievement {
     required this.emoji,
     required this.title,
     required this.description,
+  });
+}
+
+class FormatSpecifierInfo {
+  final String specifier;
+  final String category;
+  final String dataType;
+  final String meaning;
+  final String codeExample;
+  final String exampleOutput;
+  final String? importantNote;
+
+  const FormatSpecifierInfo({
+    required this.specifier,
+    required this.category,
+    required this.dataType,
+    required this.meaning,
+    required this.codeExample,
+    required this.exampleOutput,
+    this.importantNote,
   });
 }
 

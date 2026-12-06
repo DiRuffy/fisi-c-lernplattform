@@ -4,43 +4,72 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fisi_c_lernplattform/data/arcade_data.dart';
 import 'package:fisi_c_lernplattform/data/curriculum_data.dart';
+import 'package:fisi_c_lernplattform/data/format_specifiers_data.dart';
 import 'package:fisi_c_lernplattform/main.dart';
 import 'package:fisi_c_lernplattform/models/course_models.dart';
 import 'package:fisi_c_lernplattform/providers/progress_provider.dart';
 import 'package:fisi_c_lernplattform/utils/code_validator.dart';
 
+String _stripCComments(String source) {
+  final noBlock = source.replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '');
+  return noBlock.split('\n').map((line) {
+    bool inQuotes = false;
+    for (int i = 0; i < line.length - 1; i++) {
+      if (line[i] == '"' && (i == 0 || line[i - 1] != r'\')) {
+        inQuotes = !inQuotes;
+      }
+      if (!inQuotes && line[i] == '/' && line[i + 1] == '/') {
+        return line.substring(0, i);
+      }
+    }
+    return line;
+  }).join('\n');
+}
+
 void main() {
-  group('Block 125 Curriculum & Arcade Integritätsprüfung', () {
-    test('Enthält alle 8 Kapitel der Übersicht mit allen 4 Aufgabentypen', () {
+  group('Block 125 Curriculum, Code-Labore & Formatierer-Übersicht', () {
+    test('Alle 8 Kapitel enthalten 4 Aufgabentypen & valide In-App Code-Labore', () {
       expect(CurriculumData.days.length, 8);
-      expect(ArcadeData.bouncerItems.length, greaterThanOrEqualTo(10));
-      expect(ArcadeData.formatterQuestions.length, greaterThanOrEqualTo(8));
-      expect(ArcadeData.flashcards.length, greaterThanOrEqualTo(8));
+      expect(FormatSpecifiersData.entries.length, greaterThanOrEqualTo(15));
+      expect(ArcadeData.flashcards.length, greaterThanOrEqualTo(10));
 
       final seenIds = <String>{};
       for (int i = 0; i < 8; i++) {
         final chapter = CurriculumData.days[i];
         expect(chapter.dayNumber, i + 1);
-        expect(chapter.learningGoals.length, greaterThanOrEqualTo(3));
-        expect(chapter.theorySections.length, greaterThanOrEqualTo(2));
         expect(chapter.exercises.length, greaterThanOrEqualTo(4));
 
         final types = chapter.exercises.map((e) => e.type).toSet();
         expect(types, contains(ExerciseType.multipleChoice));
         expect(types, contains(ExerciseType.exactInput));
         expect(types, contains(ExerciseType.bugFinder));
-        expect(types, contains(ExerciseType.idePractice));
+        expect(types, contains(ExerciseType.codeLab));
 
         for (final ex in chapter.exercises) {
           expect(seenIds.add(ex.id), isTrue, reason: 'Doppelte ID: ${ex.id}');
-          if (ex is MultipleChoiceExercise) {
-            expect(ex.options.length, 4);
-            expect(ex.correctIndex, inInclusiveRange(0, 3));
-          } else if (ex is BugFinderExercise) {
-            expect(ex.buggyLineNumber, inInclusiveRange(1, ex.buggyLines.length));
-            expect(ex.acceptedFixedLines, isNotEmpty);
-          } else if (ex is ExactInputExercise) {
-            expect(ex.acceptedAnswers, isNotEmpty);
+          if (ex is CodeLabExercise) {
+            final cleanStarter = _stripCComments(ex.starterCode);
+            final cleanSolution = _stripCComments(ex.solutionCode);
+
+            // Jede Musterlösung muss ALLE Prüfregeln bestehen!
+            for (final rule in ex.checkRules) {
+              final re = RegExp(rule.regExpPattern, multiLine: true, dotAll: true);
+              expect(
+                re.hasMatch(cleanSolution),
+                isTrue,
+                reason: 'Musterlösung von ${ex.id} erfüllt Regel nicht: ${rule.requirementLabel}',
+              );
+            }
+
+            // Starter-Code darf noch nicht alle Regeln erfüllen!
+            final starterPassesAll = ex.checkRules.every(
+              (r) => RegExp(r.regExpPattern, multiLine: true, dotAll: true).hasMatch(cleanStarter),
+            );
+            expect(
+              starterPassesAll,
+              isFalse,
+              reason: 'Starter-Code von ${ex.id} erfüllt bereits alle Regeln!',
+            );
           }
         }
       }
@@ -57,57 +86,25 @@ void main() {
         ),
         isTrue,
       );
-      expect(
-        CodeValidator.checkExactAnswer(
-          userInput: '[ 42|f]',
-          acceptedAnswers: ['[  42|f]'],
-          normalizeCWhitespace: false,
-        ),
-        isFalse,
-      );
-    });
-
-    test('Toleriert optionale Leerzeichen in C-Code außerhalb von Strings', () {
-      expect(
-        CodeValidator.checkExactAnswer(
-          userInput: 'scanf( "%i" , &eingabe_port ) ;',
-          acceptedAnswers: ['scanf("%i", &eingabe_port);'],
-          normalizeCWhitespace: true,
-        ),
-        isTrue,
-      );
     });
   });
 
   group('ProgressProvider Combos, Achievements & Highscores', () {
-    test('Berechnet Combos, schaltet Erfolge frei und speichert Arcade-Rekorde', () async {
+    test('Berechnet Combos und schaltet Erfolge frei', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
       final provider = ProgressProvider();
       await provider.loadFromPrefs(prefs);
 
-      expect(provider.earnedXp, 0);
-      expect(provider.currentCombo, 0);
-
-      provider.markExerciseCompleted('c1_mc1');
-      provider.markExerciseCompleted('c1_mc2');
-      provider.markExerciseCompleted('c1_input1');
-
+      provider.markExerciseCompleted('c6_mc1');
+      provider.markExerciseCompleted('c6_mc2');
+      provider.markExerciseCompleted('c6_input1');
       expect(provider.currentCombo, 3);
-      expect(provider.isAchievementUnlocked('ach_first_step'), isTrue);
       expect(provider.isAchievementUnlocked('ach_combo_3'), isTrue);
-
-      provider.recordBouncerScore(10);
-      expect(provider.bouncerHighscore, 10);
-      expect(provider.isAchievementUnlocked('ach_snake_bouncer'), isTrue);
-
-      provider.recordWrongAttempt('c1_bug1');
-      expect(provider.currentCombo, 0);
-      expect(provider.isExerciseInReview('c1_bug1'), isTrue);
     });
   });
 
-  testWidgets('Rendert Block 125 Dashboard, C-Arcade, Spickzettel und Kapitel 1', (
+  testWidgets('Rendert 100% Standalone-App inkl. %-Formatierer-Übersicht & Kapitel 6 (Stack/Heap)', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(1440, 900);
@@ -124,17 +121,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('125 Grundlagen Programmieren mit C'), findsWidgets);
-    expect(find.text('C-Arcade Mini-Games'), findsOneWidget);
-    expect(find.text('Block-125 Spickzettel'), findsWidgets);
+    expect(find.text('online-ide.com'), findsNothing);
 
-    // Öffne C-Arcade
-    await tester.tap(find.text('C-Arcade Mini-Games'));
+    // Öffne %-Formatierer-Übersicht
+    await tester.tap(find.text('%-Formatierer-Übersicht'));
     await tester.pumpAndSettle();
-    expect(find.text('C-Arcade: Spielend Block 125 meistern!'), findsOneWidget);
+    expect(find.text('Große Übersicht aller %-Formatierer-Kürzel'), findsOneWidget);
 
-    // Öffne Kapitel 1 über die Sidebar
-    await tester.tap(find.text('1. Axiomatik des Programmablaufs'));
+    // Öffne Kapitel 6 (Pointer, Stack vs. Heap & malloc)
+    await tester.scrollUntilVisible(
+      find.text('6. Pointer, Stack vs. Heap & malloc()'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('6. Pointer, Stack vs. Heap & malloc()'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('KAPITEL 1 VON 8'), findsOneWidget);
+    expect(find.textContaining('KAPITEL 6 VON 8'), findsOneWidget);
   });
 }

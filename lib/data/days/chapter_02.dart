@@ -17,59 +17,70 @@ final CourseDay chapter02 = CourseDay(
     TheorySection(
       title: '2.1 Variablen deklarieren & die goldenen Namensregeln',
       paragraphs: [
-        'Variablen in C sind typisierte Platzhalter im Arbeitsspeicher. Jede Variable MUSS vor ihrem ersten Gebrauch deklariert werden – nur so weiß der Compiler, wie viele Bytes er reservieren soll (bei int meist 4 Byte) und wie die Bits interpretiert werden.',
-        'Du kannst Deklaration (int num;) und Zuweisung (num = 5;) trennen oder elegant kombinieren: int num = 5;. Beim Benennen gelten in unserem Kurs klare Spielregeln:',
+        'Variablen in C sind typisierte Platzhalter im Arbeitsspeicher. Jede Variable MUSS vor ihrem ersten Gebrauch deklariert werden – nur so weiß der Compiler, wie viele Bytes er reservieren soll (bei int meist 4 Byte) und wie mit den Bits umgegangen wird.',
+        'Du kannst Deklaration (int num;) und Zuweisung (num = 5;) trennen oder in einem Schritt kombinieren: int num = 5;. Für die Namen gelten in unserem Kurs feste Regeln:',
       ],
       bulletPoints: [
-        'Konvention 1 (Stil): Variablennamen schreiben wir konsequent in snake_case (z. B. messwert_cm). Konstanten ebenfalls mit Unterstrich, aber komplett GROSS: EULER_KONSTANTE oder MAX_LENGTH.',
-        'Regel 2 (Syntax-Pflicht): Muss mit einem Buchstaben oder Unterstrich \'_\' starten! Keine Rechen-/Sonderzeichen (+, -, *, /, &) und keine C-Keywords (for, int, while, return, ...).',
+        'Konvention 1 (Stil): Alle Variablennamen in snake_case schreiben (z. B. messwert_cm). Konstanten genauso mit Unterstrich, aber komplett GROSS: EULER_KONSTANTE oder MAX_LENGTH.',
+        'Regel 2 (Syntax-Pflicht): Muss mit einem Buchstaben oder Unterstrich \'_\' starten! Keine reservierten Operatoren (+, -, *, /, &) und keine C-Keywords (for, int, while, return, ...).',
         '✅ Erlaubt: messwert_cm, num42_return_val, MAX_LENGTH, _call_me_ishmael',
         '🚫 Verboten: main-var (Minuszeichen!), too&late (&-Operator!), 4wall (startet mit Ziffer!)',
       ],
       codeExample: '''#include <stdio.h>
 
 int main(void) {
-    int num;                 // 1. Deklaration (reserviert meist 4 Byte)
-    num = 5;                 // 2. Zuweisung
+    int num;                 // Schritt 1: Deklaration (reserviert meist 4 Byte im RAM)
+    num = 5;                 // Schritt 2: Zuweisung legt die Zahl 5 in den Speicherplatz
 
-    int messwert_cm = 120;   // Kombiniert: Deklaration + Initialisierung
+    // Beides kombiniert in einer Zeile (Initialisierung im sauberen snake_case):
+    int messwert_cm = 120;
+
+    // Konstanten schreiben wir komplett GROSS mit Unterstrich:
     const int MAX_LENGTH = 255;
 
+    // Werte kontrolliert auf der Konsole ausgeben:
     printf("num = %d, messwert_cm = %d, MAX = %d\\n",
            num, messwert_cm, MAX_LENGTH);
-    return 0;
+
+    return 0; // Programm fehlerfrei beenden
 }''',
-      codeCaption: 'Sauberes snake_case für Variablen & SCREAMING_SNAKE_CASE für Konstanten',
+      codeCaption: 'Deklaration, Zuweisung & snake_case-Regeln ausführlich kommentiert',
       calloutType: CalloutType.funFact,
-      calloutTitle: 'Tipp: Teste dein Auge im „Variablen-Türsteher“-Minigame!',
+      calloutTitle: 'Tipp: Spiel den „Variablen-Türsteher“ in der C-Arcade!',
       calloutText:
-          'Links im Menü findest du unter „🎮 C-Arcade“ das Spiel „Variablen-Türsteher“ – dort kannst du genau diese Bezeichner-Regeln im Highscore-Modus trainieren!',
+          'Links im Menü findest du unter „🎮 C-Arcade“ das Spiel „Variablen-Türsteher“ – dort kannst du genau diese Bezeichner-Regeln direkt hier in der App im Highscore-Modus trainieren!',
     ),
     TheorySection(
       title: '2.2 Speichergröße (sizeof) & Type Conversion (22/7)',
       paragraphs: [
-        'Wie viel Platz frisst ein int wirklich? Das verrät dir der Operator sizeof(int). Aber aufgepasst: sizeof(...) liefert keinen normalen int zurück, sondern einen großen vorzeichenlosen Typ (size_t / unsigned long long). Mit einem expliziten Cast (int) wandelst du ihn passend für %d um!',
-        'Noch spannender wird Type Conversion beim Rechnen: Teilst du zwei Ganzzahlen wie 22 / 7, schneidet C die Nachkommastellen radikal ab (= 3). Erst mit einer explicit type conversion per Cast-Operator (double)22 / 7 rechnet C mit Kommastellen:',
+        'Mit dem Operator sizeof(int) ermittelst du, wie viele Bytes ein Datentyp (oder eine Variable) einnimmt. Aber aufgepasst: sizeof(...) liefert keinen normalen int, sondern einen großen vorzeichenlosen Typ (unsigned long long / size_t). Mit einem expliziten Cast (int) wandelst du ihn passend für %d um!',
+        'Noch wichtiger ist Type Conversion beim Rechnen: Teilst du zwei Ganzzahlen wie 22 / 7, schneidet C alle Nachkommastellen radikal ab (= 3) und wandelt erst danach implizit in 3.0000 um. Mit einer explicit type conversion per Cast-Operator (double)22 / 7 erzwingst du echte Kommarechnung:',
       ],
       codeExample: '''#include <stdio.h>
 
 int main(void) {
-    // Explicit Type Conversion beim sizeof-Ergebnis:
+    // sizeof(int) liefert keinen int -> mit (int) explizit passend fuer %d casten!
     printf("Jede int-Variable nimmt %d Byte ein.\\n", (int)sizeof(int));
 
-    double frac;
-    frac = 22 / 7;           // Ganzzahldivision (3) -> implizit zu 3.0000!
-    printf("%.4f\\n", frac); // Ausgabe: 3.0000
+    double frac; // Variable fuer Kommazahl (8 Byte Speicher) deklarieren
 
-    frac = (double)22 / 7;   // Explicit Type Conversion -> 22.0 / 7!
-    printf("%.4f\\n", frac); // Ausgabe: 3.1429
+    // FALL 1: 22 und 7 sind beide int -> Ganzzahldivision ergibt 3!
+    // Erst beim Speichern in frac wird 3 implizit zu 3.0000 umgewandelt:
+    frac = 22 / 7;
+    printf("%.4f\\n", frac); // -> gibt 3.0000 aus!
+
+    // FALL 2: Explicit Type Conversion! (double)22 macht aus 22 die Kommazahl 22.0.
+    // Jetzt rechnet C 22.0 / 7 mit echten Nachkommastellen:
+    frac = (double)22 / 7;
+    printf("%.4f\\n", frac); // -> gibt 3.1429 aus!
+
     return 0;
 }''',
       codeCaption: 'Original-Klassiker aus Kapitel 2.2: 22/7 ohne Cast vs. mit (double)-Cast',
       calloutType: CalloutType.stolperfalle,
-      calloutTitle: 'Achtung Stolperfalle: Implicit vs. Explicit Type Conversion!',
+      calloutTitle: 'Achtung Stolperfalle: (double)(22 / 7) klammert falsch!',
       calloutText:
-          'Bei double frac = 22 / 7; passiert die implizite Umwandlung in double erst BEIM ZUWEISEN (=) – da ist das Unglück der Ganzzahldivision (22 / 7 = 3) rechts vom = aber längst passiert! Deshalb muss (double) vor die 22.',
+          'Schreibst du (double)(22 / 7), berechnet C zuerst die Klammer (22 / 7 = 3) und macht erst danach 3.0000 daraus – zu spät! Das (double) muss direkt vor dem ersten Operanden stehen: (double)22 / 7.',
     ),
   ],
   exercises: [
@@ -140,13 +151,13 @@ int main(void) {
       dayNumber: 2,
       title: 'Das Type-Conversion-Rätsel',
       prompt:
-          'Was gibt dieses C-Programm exakt auf der Konsole aus? (Tipp: Vergleiche Zuweisung 1 ohne Cast und Zuweisung 2 mit (double)-Cast!)',
+          'Was gibt dieses C-Programm exakt auf der Konsole aus? (Vergleiche Zuweisung 1 ohne Cast und Zuweisung 2 mit (double)-Cast!)',
       codeSnippet: '''#include <stdio.h>
 
 int main(void) {
-    double wert_a = 9 / 2;
-    double wert_b = (double)9 / 2;
-    printf("%.1f | %.1f", wert_a, wert_b);
+    double wert_a = 9 / 2;         // Beide Zahlen sind int -> Ganzzahldivision!
+    double wert_b = (double)9 / 2; // Expliziter Typecast vor der 9!
+    printf("%.1f | %.1f", wert_a, wert_b); // Beide auf 1 Nachkommastelle ausgeben
     return 0;
 }''',
       placeholder: 'Exakte Ausgabe eingeben...',
@@ -174,71 +185,95 @@ int main(void) {
         '#include <stdio.h>',
         '',
         'int main(void) {',
-        '    int sensor-wert = 42;',
-        '    printf("Messung: %d\\n", sensor_wert);',
+        '    int sensor-wert = 42; // Messwert speichern',
+        '    printf("Messung: %d\\n", sensor_wert); // Messwert ausgeben',
         '    return 0;',
         '}',
       ],
       buggyLineNumber: 4,
       acceptedFixedLines: [
         'int sensor_wert = 42;',
+        'int sensor_wert = 42; // Messwert speichern',
       ],
       fullFixedCode: '''#include <stdio.h>
 
 int main(void) {
+    // Richtig im snake_case mit Unterstrich statt Bindestrich:
     int sensor_wert = 42;
     printf("Messung: %d\\n", sensor_wert);
     return 0;
 }''',
       hints: [
         'Tipp 1: Schau dir Zeile 4 genau an – welches Zeichen steckt zwischen sensor und wert?',
-        'Tipp 2: Bindestriche (-) gelten in C als Minus-Rechnung! In snake_case nutzt man den Unterstrich: int sensor_wert = 42;',
+        'Tipp 2: Bindestriche (-) gelten in C als Minus-Rechnung! Schreibe: int sensor_wert = 42;',
       ],
       explanation:
           'Bindestriche sind in C der Subtraktionsoperator (-). Gemäß den C-Regeln und der snake_case-Konvention lautet der korrekte Name sensor_wert.',
       xp: 35,
     ),
-    IdePracticeExercise(
-      id: 'c2_ide1',
+    CodeLabExercise(
+      id: 'c2_lab1',
       dayNumber: 2,
-      title: 'Online-IDE Challenge: Datentyp-Inspektor & Pi-Näherung (22/7)',
+      title: 'Code-Labor: Speicher-Inspektor (sizeof) & das 22/7-Experiment',
       scenario:
-          'Probiere die beiden Kernexperimente aus Kapitel 2 live im C-Compiler aus: Prüfe die Byte-Größen deiner wichtigsten Datentypen per sizeof und vergleiche den berühmten Pi-Bruch 22/7 mit und ohne explizitem Typecast!',
-      requirements: [
-        'Gib mit sizeof und (int)-Cast aus, wie viele Bytes char, short, int und double einnehmen.',
-        'Deklariere Variablen in sauberem snake_case (z. B. pi_grob und pi_genau).',
-        'Berechne einmal 22 / 7 ohne Cast und einmal (double)22 / 7 mit Cast und gib beide auf 4 Nachkommastellen (%.4f) aus.',
+          'Programmiere das Schlüssel-Experiment aus Kapitel 2.2 direkt hier im Editor nach: Gib die Byte-Größe von double per (int)sizeof(double) aus und berechne 22/7 mit explizitem (double)-Cast!',
+      checkRules: [
+        CodeCheckRule(
+          requirementLabel: 'Speichergröße von double mit (int)sizeof(double) abfragen.',
+          regExpPattern: r'\(\s*int\s*\)\s*sizeof\s*\(\s*double\s*\)',
+          hintIfMissing: 'Nutze den Ausdruck (int)sizeof(double) in deinem printf-Aufruf.',
+        ),
+        CodeCheckRule(
+          requirementLabel: 'Eine double-Variable im snake_case (z. B. pi_genau) mit (double)22 / 7 berechnen.',
+          regExpPattern: r'double\s+[a-z][a-z0-9_]*\s*=\s*\(\s*double\s*\)\s*22\s*/\s*7\s*;',
+          hintIfMissing: 'Schreibe z. B.: double pi_genau = (double)22 / 7;',
+        ),
+        CodeCheckRule(
+          requirementLabel: 'Das Ergebnis mit dem Formatierer %.4f (4 Nachkommastellen) per printf ausgeben.',
+          regExpPattern: r'printf\s*\(\s*".*%\.4f.*"',
+          hintIfMissing: 'Verwende "%.4f\\n" im Formatstring von printf.',
+        ),
       ],
       starterCode: '''#include <stdio.h>
 
 int main(void) {
-    printf("=== Speicher-Check (sizeof) ===\\n");
+    // Beispiel fuer int ist bereits vorgegeben:
     printf("int belegt %d Byte.\\n", (int)sizeof(int));
-    // TODO 1: Gib auch die Groesse von char, short und double aus
 
-    // TODO 2: Berechne pi_grob = 22/7 und pi_genau = (double)22/7
-    //         und gib beide mit %.4f aus!
+    // TODO 1: Gib genauso mit (int)sizeof(double) die Byte-Groesse von double aus!
+
+
+    // TODO 2: Lege eine double-Variable im snake_case (z.B. pi_genau) an
+    //         und berechne (double)22 / 7 mit explizitem Cast!
+
+
+    // TODO 3: Gib deine Variable mit %.4f auf 4 Nachkommastellen aus!
+
 
     return 0;
 }''',
+      simulatedTerminalOutput: '''int belegt 4 Byte.
+double belegt 8 Byte.
+Pi-Naeherung mit Cast: 3.1429
+
+[Prozess beendet mit Exit-Code 0]''',
       solutionCode: '''#include <stdio.h>
 
 int main(void) {
-    printf("=== Speicher-Check (sizeof) ===\\n");
-    printf("char   belegt %d Byte.\\n", (int)sizeof(char));
-    printf("short  belegt %d Byte.\\n", (int)sizeof(short));
-    printf("int    belegt %d Byte.\\n", (int)sizeof(int));
-    printf("double belegt %d Byte.\\n\\n", (int)sizeof(double));
+    // sizeof liefert unsigned long long / size_t -> per (int) passend fuer %d wandeln
+    printf("int belegt %d Byte.\\n", (int)sizeof(int));
+    printf("double belegt %d Byte.\\n", (int)sizeof(double));
 
-    double pi_grob = 22 / 7;
+    // Explizite Typumwandlung (double) vor 22 verhindert die Ganzzahldivision!
     double pi_genau = (double)22 / 7;
 
-    printf("Ohne Cast (22/7):         %.4f\\n", pi_grob);
-    printf("Mit Cast  ((double)22/7): %.4f\\n", pi_genau);
+    // Ausgabe auf exakt 4 Stellen nach dem Dezimalpunkt gerundet
+    printf("Pi-Naeherung mit Cast: %.4f\\n", pi_genau);
+
     return 0;
 }''',
       solutionExplanation:
-          'Durch (int)sizeof(...) passt der Typ exakt zu %d (keine Warnung bei -Wall!), und der Vergleich 3.0000 vs. 3.1429 zeigt kristallklar den Unterschied zwischen Ganzzahldivision und explizitem Typecasting.',
+          'Durch (int)sizeof(double) vermeidest du jede Compiler-Warnung bei -Wall, und (double)22 / 7 liefert präzise 3.1429 statt der abgeschnittenen Ganzzahl 3.0000.',
       xp: 50,
     ),
   ],

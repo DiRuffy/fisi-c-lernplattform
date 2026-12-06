@@ -340,7 +340,6 @@ class _BugFinderCardState extends State<BugFinderCard> {
                 code: widget.exercise.fullFixedCode,
                 caption: 'Reparierter Code (Zeile ${widget.exercise.buggyLineNumber} hervorgehoben)',
                 highlightedSuccessLine: widget.exercise.buggyLineNumber,
-                showIdeTestButton: true,
               ),
               if (_revealedFullSolution && !_bugSolved) ...[
                 const SizedBox(height: 10),

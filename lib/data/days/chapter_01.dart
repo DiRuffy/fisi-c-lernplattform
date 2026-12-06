@@ -9,7 +9,7 @@ final CourseDay chapter01 = CourseDay(
   estimatedMinutes: 30,
   learningGoals: [
     'Die wichtigsten Merkmale von C nennen (Brian Kernighan & Dennis Ritchie „K&R“, prozedural, kompiliert, Systemsoftware).',
-    'Erklären, warum C eine hardwareunabhängige Hochsprache ist – aber trotzdem „Ecken und Kanten“ wie Undefined Behaviour hat.',
+    'Erklären, warum C eine hardwareunabhängige Hochsprache ist – aber „Ecken und Kanten“ wie Undefined Behaviour hat.',
     'Die Übersetzungskette hello.c → hello.obj → hello.exe verstehen.',
     'Programme sicher mit gcc hello.c -Wall -o hello kompilieren und Compiler-Warnungen richtig einordnen.',
   ],
@@ -24,7 +24,7 @@ final CourseDay chapter01 = CourseDay(
         'Prozedural & schlank: Überschaubare Anzahl an Sprachelementen – kein unnötiger Ballast!',
         'Kompilierte Sprache: Es gibt verschiedene Compiler, z. B. cc bzw. gcc aus der GNU Compiler Collection (GCC).',
         'Maximale Performance: Extrem nah an der Hardware und deshalb der Goldstandard für Systemsoftware.',
-        'Ecken & Kanten: Du bist selbst der Boss über den Speicher! Baust du Mist (z. B. Lesen außerhalb reservierter Grenzen), droht „Undefined Behaviour“ – unvorhersehbares Verhalten.',
+        'Ecken & Kanten: Du bist selbst der Boss über den Speicher! Baust du Mist (z. B. vergessenes free() oder Lesen außerhalb reservierter Grenzen), droht „Undefined Behaviour“ – unvorhersehbares Verhalten.',
       ],
       calloutType: CalloutType.funFact,
       calloutTitle: 'Wusstest du schon? Warum heißt C eigentlich „C“?',
@@ -34,40 +34,49 @@ final CourseDay chapter01 = CourseDay(
     TheorySection(
       title: '1.2 Vom Text zur Rakete: hello.c → hello.obj → hello.exe',
       paragraphs: [
-        'Dein Computer versteht kein einziges Wort Englisch wie return oder printf. Deshalb übersetzt der Compiler deinen Text-Quellcode (Endung .c) über eine Objektdatei (.obj bzw. unter Linux .o) in eine direkt ausführbare Binärdatei (.exe bzw. Linux-Binary).',
+        'Dein Prozessor versteht kein einziges Wort Englisch wie return oder printf. Deshalb übersetzt der Compiler deinen Text-Quellcode (Endung .c) über eine Objektdatei (.obj bzw. unter Linux .o) in eine direkt ausführbare Binärdatei (.exe bzw. Linux-Binary).',
         'Auf der Konsole erledigst du das aus dem aktuellen Verzeichnis heraus mit gcc:',
       ],
-      codeExample: '''// 1. Standard-Kompilierbefehl in der Konsole:
-// gcc hello.c -o hello
+      codeExample: '''// 1. Standard-Befehl: Uebersetzt hello.c zur ausfuehrbaren Datei "hello" (.exe)
+//    Wichtig: Die Datei hello.c muss dafuer im aktuellen Verzeichnis liegen!
+gcc hello.c -o hello
 
-// 2. Profi-Befehl mit ALLEN Warnungen eingeschaltet (-Wall):
-// gcc hello.c -Wall -o hello
+// 2. Profi-Befehl: Schaltet mit -Wall ALLE wichtigen Compiler-Warnungen ein!
+//    Die Reihenfolge von -Wall und -o <datei> ist dabei voellig egal:
+gcc hello.c -Wall -o hello
 
-// Hinweis: Die Reihenfolge der Optionen (-Wall und -o hello) ist egal!
-// Liegt ein Leerzeichen im Dateinamen? Dann ab in Anfuehrungszeichen:
-// gcc "mein programm.c" -Wall -o "mein programm"''',
+// 3. Sonderfall Leerzeichen im Dateinamen -> immer in Anfuehrungszeichen setzen:
+gcc "mein programm.c" -Wall -o "mein programm"''',
       codeCaption: 'Kompilieren auf der Kommandozeile mit GCC',
       calloutType: CalloutType.merksatz,
       calloutTitle: 'Merksatz: Warnungen (-Wall) sind deine besten Freunde!',
       calloutText:
-          'Warnungen (Warnings) brechen das Kompilieren NICHT ab – sie sind keine harten Fehler (Errors), sondern freundliche Hinweise des Compilers wie: „Hey, bist du sicher, dass du diese Variable unbenutzt lassen wolltest?“ Bearbeite Warnungen immer sofort!',
+          'Warnungen (Warnings) brechen das Kompilieren NICHT ab – sie sind keine harten Fehler (Errors), sondern freundliche Hinweise des Compilers wie: „Hey, bist du sicher, dass das so stimmt?“ Bearbeite Warnungen immer sofort!',
     ),
     TheorySection(
-      title: '1.3 Dein erstes lauffähiges C-Programm',
+      title: '1.3 Dein erstes vollständig kommentiertes C-Programm',
       paragraphs: [
-        'Jedes C-Programm startet exakt in der Funktion main(). Oben binden wir <stdio.h> (Standard Input/Output) ein, damit wir Text auf den Bildschirm zaubern können.',
+        'Jedes C-Programm startet exakt in der Funktion main(). Ganz oben binden wir <stdio.h> (Standard Input/Output) ein, damit der Compiler die Ausgabefunktion printf() kennt.',
       ],
-      codeExample: '''#include <stdio.h>
+      codeExample: '''// Präprozessor-Direktive: Bindet die Standard-Ein-/Ausgabe-Bibliothek ein (KEIN Semikolon!)
+#include <stdio.h>
 
+// Hauptfunktion main(): Genau hier startet das Betriebssystem unser Programm
 int main(void) {
-    printf("Hallo Block 125! C macht richtig Laune.\\n");
+    // printf() gibt Text auf dem Bildschirm aus; \\n sorgt fuer einen Zeilenumbruch
+    printf("Hallo Block 125!\\n");
+
+    // Eine zweite Zeile direkt darunter ausgeben
+    printf("Kompilierte C-Programme sind pfeilschnell!\\n");
+
+    // return 0; meldet ans Betriebssystem: "Programm fehlerfrei beendet!"
     return 0;
 }''',
-      codeCaption: 'hello.c – bereit für den Compiler!',
+      codeCaption: 'hello.c – Zeile für Zeile erklärt',
       calloutType: CalloutType.stolperfalle,
       calloutTitle: 'Achtung Stolperfalle: Aktuelles Verzeichnis & Semikolon!',
       calloutText:
-          '1. Damit gcc hello.c funktioniert, musst du dich im Terminal auch wirklich im Ordner befinden, in dem hello.c liegt (prüfen mit ls bzw. dir)!\n2. Jede normale Anweisung in C endet mit einem Semikolon (;) – #include hingegen NIE!',
+          '1. Damit gcc hello.c funktioniert, musst du dich im Terminal wirklich im Ordner befinden, in dem hello.c liegt!\n2. Jede normale Anweisung in C endet mit einem Semikolon (;) – Präprozessor-Zeilen mit # (wie #include) hingegen NIE!',
     ),
   ],
   exercises: [
@@ -91,12 +100,12 @@ int main(void) {
         McOption(
           text: 'C verhindert automatisch jedes Speicherproblem, sodass „Undefined Behaviour“ unmöglich ist.',
           explanation:
-              'Schön wär’s! C hat bewusst Ecken und Kanten: Manuelles Speichermanagement und Undefined Behaviour gehören zu den Dingen, auf die wir achten müssen.',
+              'Schön wär’s! C hat bewusst Ecken und Kanten: Manuelles Speichermanagement und Undefined Behaviour erfordern sauberes Arbeiten.',
         ),
         McOption(
-          text: 'C-Dateien mit der Endung .c werden ohne Compiler direkt vom Webbrowser ausgeführt.',
+          text: 'C-Dateien mit der Endung .c werden ohne Compiler direkt ausgeführt.',
           explanation:
-              'Falsch: .c-Dateien sind reiner Text-Quellcode und müssen zuerst durch einen Compiler (z. B. gcc) in Maschinencode übersetzt werden.',
+              'Falsch: .c-Dateien sind reiner Text-Quellcode und müssen zuerst durch einen Compiler (z. B. gcc) übersetzt werden.',
         ),
       ],
       correctIndex: 1,
@@ -139,8 +148,8 @@ int main(void) {
       title: 'Konsolenbefehl zum Kompilieren mit Warnungen',
       prompt:
           'Schreibe den Konsolenbefehl auf, mit dem du die Datei start.c mithilfe von gcc inklusive aller Warnungen (-Wall) zur Ausgabedatei start kompilierst:',
-      codeSnippet: '''// Aktuelles Verzeichnis enthaelt: start.c
-// Gesucht: gcc-Befehl mit -Wall und Ausgabedatei start''',
+      codeSnippet: '''// Aktuelles Verzeichnis enthaelt die Quellcode-Datei: start.c
+// Gesucht: Der passende gcc-Befehl inkl. -Wall und -o start''',
       placeholder: 'gcc ...',
       acceptedAnswers: [
         'gcc start.c -Wall -o start',
@@ -164,67 +173,101 @@ int main(void) {
     BugFinderExercise(
       id: 'c1_bug1',
       dayNumber: 1,
-      title: 'Finde den Bug: Compiler streikt in hello.c!',
+      title: 'Finde den Bug: Compiler meckert schon in Zeile 1!',
       instructions:
-          'Hier hat sich ein klassischer Einsteigerfehler eingeschlichen! Klicke auf die fehlerhafte Zeile im Code und repariere sie.',
+          'Hier hat sich ein typischer Einsteigerfehler eingeschlichen! Klicke auf die fehlerhafte Zeile im Code und repariere sie.',
       buggyLines: [
-        '#include <stdio.h>;',
+        '#include <stdio.h>; // Bibliothek fuer printf einbinden',
         '',
-        'int main(void) {',
-        '    printf("Kompiliervorgang erfolgreich!\\n");',
-        '    return 0;',
+        'int main(void) { // Startpunkt des Programms',
+        '    printf("Kompiliervorgang erfolgreich!\\n"); // Text ausgeben',
+        '    return 0; // Erfolgscode 0 ans Betriebssystem melden',
         '}',
       ],
       buggyLineNumber: 1,
       acceptedFixedLines: [
         '#include <stdio.h>',
+        '#include <stdio.h> // Bibliothek fuer printf einbinden',
       ],
-      fullFixedCode: '''#include <stdio.h>
+      fullFixedCode: '''// Richtig: Präprozessor-Direktiven mit # haben NIEMALS ein Semikolon am Ende!
+#include <stdio.h>
 
-int main(void) {
-    printf("Kompiliervorgang erfolgreich!\\n");
-    return 0;
+int main(void) { // Startpunkt des Programms
+    printf("Kompiliervorgang erfolgreich!\\n"); // Text ausgeben
+    return 0; // Erfolgscode 0 ans Betriebssystem melden
 }''',
       hints: [
-        'Tipp 1: Schau mal ganz nach oben in Zeile 1! Ist #include eine normale C-Anweisung?',
-        'Tipp 2: Präprozessor-Direktiven mit # dürfen KEIN Semikolon am Ende haben! Entferne das ; in Zeile 1.',
+        'Tipp 1: Schau ganz nach oben in Zeile 1! Ist #include eine normale C-Anweisung?',
+        'Tipp 2: Präprozessor-Direktiven mit # dürfen KEIN Semikolon am Ende haben! Schreibe einfach: #include <stdio.h>',
       ],
       explanation:
-          '#include <stdio.h> ist eine Direktive für den Präprozessor und keine C-Anweisung. Ein Semikolon dahinter sorgt für unnötige Warnungen („extra tokens at end of #include directive“) oder Fehler!',
+          '#include <stdio.h> ist eine Direktive für den Präprozessor und keine C-Anweisung. Ein Semikolon dahinter löst sofort Warnungen bzw. Folgefehler aus!',
       xp: 35,
     ),
-    IdePracticeExercise(
-      id: 'c1_ide1',
+    CodeLabExercise(
+      id: 'c1_lab1',
       dayNumber: 1,
-      title: 'Online-IDE Challenge: Deine Visitenkarte im Terminal',
+      title: 'Code-Labor: Dein erstes komplettes C-Programm direkt im Browser!',
       scenario:
-          'Zeit für deinen ersten echten Run im Browser-Compiler! Baue ein kleines Begrüßungsprogramm für Block 125, das mehrzeilig deinen Kurs, die Erfinder von C und die Übersetzungskette ausgibt.',
-      requirements: [
-        'Binde oben #include <stdio.h> ein.',
-        'Gib in main() mindestens 3 Zeilen mit printf() und Zeilenumbruch \\n aus.',
-        'Nenne in deiner Ausgabe „K&R“ sowie die Kette „hello.c -> hello.obj -> hello.exe“.',
-        'Beende main() sauber mit return 0;.',
+          'Schreibe direkt hier im integrierten Editor dein Begrüßungsprogramm für Block 125! Sobald alle Bausteine stimmen, führt die App deinen Code im integrierten Terminal aus.',
+      checkRules: [
+        CodeCheckRule(
+          requirementLabel: 'Standard-Bibliothek #include <stdio.h> ganz oben einbinden (ohne Semikolon).',
+          regExpPattern: r'#include\s*<\s*stdio\.h\s*>',
+          hintIfMissing: 'Ergänze ganz oben die Zeile: #include <stdio.h>',
+        ),
+        CodeCheckRule(
+          requirementLabel: 'Hauptfunktion int main(void) { ... } definieren.',
+          regExpPattern: r'int\s+main\s*\(\s*(void)?\s*\)\s*\{',
+          hintIfMissing: 'Starte deine Hauptfunktion mit: int main(void) {',
+        ),
+        CodeCheckRule(
+          requirementLabel: 'Mit printf(...) einen Text inklusive Zeilenumbruch \\n und Semikolon ausgeben (nenne darin z. B. K&R).',
+          regExpPattern: r'printf\s*\(\s*".*\\n.*"\s*\)\s*;',
+          hintIfMissing: 'Nutze z. B.: printf("Entwickelt von K&R\\n"); (achte auf \\n und ; am Ende!).',
+        ),
+        CodeCheckRule(
+          requirementLabel: 'Programm sauber mit return 0; abschließen.',
+          regExpPattern: r'return\s+0\s*;',
+          hintIfMissing: 'Schreibe vor die schließende Klammer }: return 0;',
+        ),
       ],
-      starterCode: '''#include <stdio.h>
+      starterCode: '''// 1. Binde hier die Ein-/Ausgabe-Bibliothek <stdio.h> ein:
+#include <stdio.h>
 
+// 2. Einstiegspunkt des C-Programms:
 int main(void) {
+    // Erste Begruessungszeile ist schon fertig:
     printf("=== Block 125: Grundlagen C ===\\n");
-    // TODO 1: Gib eine Zeile ueber K&R (Kernighan & Ritchie) aus
 
-    // TODO 2: Gib die Kompilier-Kette hello.c -> hello.obj -> hello.exe aus
+    // TODO: Fuege eine weitere printf-Zeile mit \\n ueber K&R hinzu!
 
-    return 0;
+
+    // TODO: Beende main() sauber mit dem Exit-Code 0!
+
 }''',
-      solutionCode: '''#include <stdio.h>
+      simulatedTerminalOutput: '''=== Block 125: Grundlagen C ===
+Entwickelt von: Kernighan & Ritchie (K&R)
+Ablauf: hello.c -> hello.obj -> hello.exe
 
+[Prozess beendet mit Exit-Code 0]''',
+      solutionCode: '''// Standard-Header fuer printf() einbinden (ohne Semikolon!)
+#include <stdio.h>
+
+// Hauptfunktion: Hier beginnt die Ausfuehrung
 int main(void) {
+    // Ueberschrift mit Zeilenumbruch \\n ausgeben
     printf("=== Block 125: Grundlagen C ===\\n");
+
+    // Infos zu den Erfindern und zum Kompiliervorgang ausgeben
     printf("Entwickelt von: Kernighan & Ritchie (K&R)\\n");
     printf("Ablauf: hello.c -> hello.obj -> hello.exe\\n");
+
+    // 0 an das Betriebssystem zurueckgeben (= alles fehlerfrei!)
     return 0;
 }''',
       solutionExplanation:
-          'Mit \\n am Ende jedes Formatstrings sorgt printf() für saubere Zeilenumbrüche, und return 0; signalisiert dem Betriebssystem eine fehlerfreie Ausführung.',
+          'Perfekter Grundaufbau jedes C-Programms: #include <stdio.h> oben, int main(void) als Startpunkt, mit Semikolon abgeschlossene printf()-Aufrufe und return 0; am Schluss.',
       xp: 50,
     ),
   ],

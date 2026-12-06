@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
-import '../theme/app_theme.dart';
+import '../providers/progress_provider.dart';
 import '../widgets/c_code_block.dart';
 
 class CheatsheetView extends StatelessWidget {
@@ -10,18 +11,7 @@ class CheatsheetView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-
-    const formatRows = [
-      ('%d, %4d', 'dezimale Ganzzahl (mit min. 4 Stellen Breite)'),
-      ('%i', 'Ganzzahl (in printf wie %d; in scanf auch Hex/Oktal)'),
-      ('%u', 'unsigned int (vorzeichenlose Ganzzahl)'),
-      ('%lu', 'unsigned long'),
-      ('%hd', 'short (kleine Ganzzahl)'),
-      ('%x, %o', 'Hexadezimal (Basis 16), Oktal (Basis 8)'),
-      ('%f, %.2f', 'Kommazahl (mit Anzahl Stellen nach dem Punkt)'),
-      ('%c, %s', 'einzelnes Zeichen (\'A\'), Zeichenkette ("Text")'),
-      ('%p', 'Speicheradresse eines Pointers'),
-    ];
+    final progress = context.read<ProgressProvider>();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -48,8 +38,14 @@ class CheatsheetView extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Deine kompakte Gedächtnisstütze zu allen 8 Kapiteln der Kurs-Übersicht – perfekt zum schnellen Nachschlagen beim Lösen der Aufgaben!',
+                  'Deine voll kommentierte Gedächtnisstütze zu allen 8 Kapiteln inkl. Stack vs. Heap & malloc()/free() – direkt in der App nachschlagbar!',
                   style: TextStyle(fontSize: 14.5, color: cs.onSurfaceVariant, height: 1.5),
+                ),
+                const SizedBox(height: 14),
+                FilledButton.tonalIcon(
+                  onPressed: () => progress.selectNavIndex(12),
+                  icon: const Icon(Icons.percent_rounded, size: 18),
+                  label: const Text('Zur großen %-Formatierer-Kürzel-Übersicht wechseln'),
                 ),
               ],
             ),
@@ -58,7 +54,6 @@ class CheatsheetView extends StatelessWidget {
 
         const SizedBox(height: 16),
 
-        // 1. Kompilieren & Regeln
         Card(
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -73,18 +68,18 @@ class CheatsheetView extends StatelessWidget {
                 const CCodeBlock(
                   showLineNumbers: false,
                   caption: 'Kompilierkette: hello.c -> hello.obj -> hello.exe',
-                  code: '''// Standard & mit allen Warnungen (-Wall, Reihenfolge egal!):
+                  code: '''// Standard & mit allen Warnungen (-Wall, Reihenfolge der Flags egal!):
 gcc hello.c -o hello
 gcc hello.c -Wall -o hello
 
-// Variablen in snake_case, Konstanten GROSS:
-int messwert_cm = 5;
-const int MAX_LENGTH = 100;
+// Variablen in kleinem snake_case, Konstanten komplett GROSS:
+int messwert_cm = 5;       // Erlaubt (ebenso _call_me_ishmael, num42_return_val)
+const int MAX_LENGTH = 100; // Verboten waeren: main-var, too&late, 4wall!
 
 // Speicherbedarf & expliziter Typecast (22/7):
-printf("int: %d Byte\\n", (int)sizeof(int));
-double grob = 22 / 7;         // -> 3.0000 (Ganzzahldivision!)
-double genau = (double)22 / 7; // -> 3.1429 (Explicit Cast!)''',
+printf("int: %d Byte\\n", (int)sizeof(int)); // Cast auf (int) passend fuer %d
+double grob = 22 / 7;         // -> 3.0000 (Ganzzahldivision schneidet ab!)
+double genau = (double)22 / 7; // -> 3.1429 (Explicit Cast vor der Division!)''',
                 ),
               ],
             ),
@@ -93,7 +88,6 @@ double genau = (double)22 / 7; // -> 3.1429 (Explicit Cast!)''',
 
         const SizedBox(height: 16),
 
-        // 3. Formatierer-Tabelle aus dem Skript
         Card(
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -101,59 +95,26 @@ double genau = (double)22 / 7; // -> 3.1429 (Explicit Cast!)''',
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '3 · Formatierer-Tabelle (printf) & Eingabe über scanf',
+                  '3 bis 5 · Ein-/Ausgabe (printf / scanf), Verzweigungen & Schleifen',
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: cs.outlineVariant),
-                  ),
-                  child: Column(
-                    children: [
-                      for (int i = 0; i < formatRows.length; i++)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: i.isEven
-                                ? cs.surfaceContainerHighest.withValues(alpha: 0.35)
-                                : Colors.transparent,
-                            border: i < formatRows.length - 1
-                                ? Border(bottom: BorderSide(color: cs.outlineVariant))
-                                : null,
-                          ),
-                          child: Row(
-                            children: [
-                              SizedBox(
-                                width: 95,
-                                child: Text(
-                                  formatRows[i].$1,
-                                  style: AppTheme.monoStyle(
-                                    fontWeight: FontWeight.w700,
-                                    color: cs.primary,
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                child: Text(
-                                  formatRows[i].$2,
-                                  style: const TextStyle(fontSize: 13.5),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
                 ),
                 const SizedBox(height: 12),
                 const CCodeBlock(
                   showLineNumbers: false,
-                  caption: 'Wichtig bei scanf: Adressoperator & nicht vergessen!',
+                  caption: 'Wichtig: Adressoperator & bei scanf & doppeltes == bei Vergleichen!',
                   code: '''int num = 0;
-scanf("%i", &num);
-printf("Der eingegebene Wert ist %d\\n", num);''',
+scanf("%i", &num); // & liefert den Speicherort von num im RAM!
+printf("4 Stellen: [%4d] | Hex: %x | Oktal: %o\\n", num, num, num);
+
+// Verzweigung: IMMER == zum Vergleichen und && fuer Bereiche nutzen!
+if (num >= 1 && num <= 100) {
+    printf("Im Zielbereich!\\n");
+}
+
+// Zaehlschleife (KEIN Semikolon direkt hinter der runden Klammer!):
+for (int i = 0; i < 5; i++) {
+    printf("Durchlauf %d\\n", i);
+}''',
                 ),
               ],
             ),
@@ -162,7 +123,6 @@ printf("Der eingegebene Wert ist %d\\n", num);''',
 
         const SizedBox(height: 16),
 
-        // 4 bis 8 Kurzreferenz
         Card(
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -170,30 +130,30 @@ printf("Der eingegebene Wert ist %d\\n", num);''',
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '4 bis 8 · Kontrollstrukturen, Pointer, Arrays & Funktionen',
+                  '6 bis 8 · Pointer, Stack vs. Heap (malloc/free), Arrays & Funktionen',
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 12),
                 const CCodeBlock(
                   showLineNumbers: false,
-                  caption: 'Die wichtigsten Muster auf einen Blick',
-                  code: '''// Kap. 4 & 5: Verzweigung & Iteration
-if (wert >= 1 && wert <= 100) { /* ... */ }
-for (int i = 0; i < 10; i++) { /* ... */ }
+                  caption: 'Speicher-Meisterschaft auf einen Blick',
+                  code: '''#include <stdlib.h> // Pflicht fuer malloc() und free()!
 
-// Kap. 6: Pointer (Zeiger)
+// 1. Pointer auf Stack-Variable:
 int zahl = 42;
 int *ptr = &zahl; // & holt Adresse
-*ptr = 99;        // * aendert Zielwert (zahl ist jetzt 99!)
+*ptr = 99;        // * aendert den Wert am Zielort (zahl ist jetzt 99!)
 
-// Kap. 7: Arrays (Index 0..n-1) & Strings (inkl. '\\0'!)
-int daten[3] = {10, 20, 30};
-char wort[6] = "Hallo"; // 5 Buchstaben + 1 Nullbyte '\\0'
+// 2. Dynamischer Speicher auf dem Heap (inkl. NULL-Check & free!):
+int *heap_arr = malloc(10 * sizeof(int)); // Platz fuer 10 ints auf dem Heap
+if (heap_arr != NULL) {
+    heap_arr[0] = 123; // Zugriff bequem wie bei einem normalen Array!
+    free(heap_arr);    // Pflicht: Gibt Speicher frei (verhindert Memory Leak!)
+    heap_arr = NULL;   // Schutz gegen Use-After-Free
+}
 
-// Kap. 8: Funktionen
-int verdopple(int x) {
-    return x * 2;
-}''',
+// 3. Strings (immer +1 Byte fuer das Stopp-Nullbyte '\\0'!) & Funktionen:
+char wort[6] = "Hallo"; // 5 sichtbare Zeichen + '\\0' = 6 Bytes''',
                 ),
               ],
             ),

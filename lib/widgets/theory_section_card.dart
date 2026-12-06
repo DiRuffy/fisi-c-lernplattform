@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/course_models.dart';
+import '../theme/app_theme.dart';
 import 'c_code_block.dart';
 
 class TheorySectionCard extends StatelessWidget {
@@ -87,12 +88,16 @@ class TheorySectionCard extends StatelessWidget {
               ),
             ],
 
+            if (section.table != null) ...[
+              const SizedBox(height: 14),
+              _TheoryDataTable(table: section.table!),
+            ],
+
             if (section.codeExample != null) ...[
               const SizedBox(height: 16),
               CCodeBlock(
                 code: section.codeExample!,
                 caption: section.codeCaption,
-                showIdeTestButton: true,
               ),
             ],
 
@@ -106,6 +111,83 @@ class TheorySectionCard extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _TheoryDataTable extends StatelessWidget {
+  final TheoryTable table;
+
+  const _TheoryDataTable({required this.table});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: cs.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            color: cs.primaryContainer.withValues(alpha: 0.55),
+            child: Row(
+              children: [
+                for (int c = 0; c < table.headers.length; c++)
+                  Expanded(
+                    flex: c == 0 ? 2 : 3,
+                    child: Padding(
+                      padding: EdgeInsets.only(right: c < table.headers.length - 1 ? 10 : 0),
+                      child: Text(
+                        table.headers[c],
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                          color: cs.onPrimaryContainer,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          for (int r = 0; r < table.rows.length; r++)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              decoration: BoxDecoration(
+                color: r.isEven
+                    ? Colors.transparent
+                    : cs.surfaceContainerHighest.withValues(alpha: 0.3),
+                border: Border(top: BorderSide(color: cs.outlineVariant)),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (int c = 0; c < table.rows[r].length; c++)
+                    Expanded(
+                      flex: c == 0 ? 2 : 3,
+                      child: Padding(
+                        padding: EdgeInsets.only(right: c < table.rows[r].length - 1 ? 10 : 0),
+                        child: Text(
+                          table.rows[r][c],
+                          style: c == 0
+                              ? AppTheme.monoStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: cs.primary,
+                                )
+                              : const TextStyle(fontSize: 13.5, height: 1.45),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

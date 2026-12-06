@@ -17,58 +17,67 @@ final CourseDay chapter04 = CourseDay(
     TheorySection(
       title: '4.1 Wenn-Dann-Logik mit if, else if & Logik-Operatoren',
       paragraphs: [
-        'Bisher liefen unsere Programme stur von Zeile 1 bis zum Ende durch. Mit Kontrollstrukturen für Verzweigungen reagiert dein Code endlich intelligent auf Eingaben und Messwerte!',
-        'In C gilt: Das Ergebnis eines Vergleichs ist 1 (wahr) oder 0 (falsch). Mehrere Bedingungen verknüpfst du mit && (UND – beide müssen stimmen), || (ODER – mindestens eine stimmt) und ! (NICHT – kehrt um).',
+        'Mit Verzweigungen reagiert dein C-Programm dynamisch auf Messwerte und Benutzereingaben. Jede Bedingung in C liefert entweder 1 (wahr) oder 0 (falsch).',
+        'Mehrere Teilbedingungen verknüpfst du mit && (Logisches UND – beide Seiten müssen wahr sein), || (Logisches ODER – mindestens eine Seite ist wahr) und ! (Logisches NICHT – dreht wahr/falsch um).',
       ],
       codeExample: '''#include <stdio.h>
 
 int main(void) {
-    int cpu_temp = 78;
+    int cpu_temp = 78; // Aktuelle Prozessortemperatur in Grad Celsius
 
+    // Strengste Bedingung zuerst pruefen (>= 85 Grad):
     if (cpu_temp >= 85) {
         printf("[ALARM] Server sofort kuehlen!\\n");
-    } else if (cpu_temp >= 70 && cpu_temp < 85) {
+    }
+    // Zweite Stufe: Zwischen 70 und unter 85 Grad (beide Seiten mit && verknuepft!):
+    else if (cpu_temp >= 70 && cpu_temp < 85) {
         printf("[WARNUNG] Luefter hochdrehen (%d Grad).\\n", cpu_temp);
-    } else {
+    }
+    // Auffangblock fuer alle anderen Faelle (< 70 Grad):
+    else {
         printf("[OK] Alles im gruenen Bereich.\\n");
     }
+
     return 0;
 }''',
-      codeCaption: 'Saubere dreistufige Verzweigung mit kombiniertem Bereichs-Check (&&)',
+      codeCaption: 'Dreistufige Verzweigung mit ausführlichen Kommentaren',
       calloutType: CalloutType.stolperfalle,
       calloutTitle: 'Achtung Stolperfalle Nr. 1 in C: = ist KEIN Vergleich!',
       calloutText:
-          'Schreibst du if (cpu_temp = 100), überschreibst du cpu_temp mit 100! Und weil 100 ungleich 0 ist, hält C die Bedingung auch noch IMMER für wahr! Zum Glück warnt dich gcc -Wall davor. Für Vergleiche gilt immer: doppeltes Gleichheitszeichen ==!',
+          'Schreibst du if (cpu_temp = 100), überschreibst du cpu_temp mit 100! Und weil 100 ungleich 0 ist, gilt die Bedingung auch noch IMMER als wahr! Für Vergleiche gilt ausnahmslos: doppeltes Gleichheitszeichen ==!',
     ),
     TheorySection(
       title: '4.2 Der elegante Schalter für feste Ganzzahlen: switch / case',
       paragraphs: [
-        'Prüfst du eine einzelne Ganzzahl- oder char-Variable auf viele konkrete Einzelwerte (z. B. Menüpunkt 1, 2, 3 oder HTTP-Code 200, 404, 500), sparst du dir mit switch endlose else-if-Treppen.',
-        'Vergiss am Ende jedes case-Blocks niemals das break; – sonst rutscht dein Programm einfach in den nächsten case darunter weiter („Fall-Through“)!',
+        'Prüfst du eine einzelne Ganzzahl- oder char-Variable auf mehrere feste Konstanten (z. B. Menüwahl 1, 2, 3 oder HTTP-Statuscodes 200, 404, 500), macht switch deinen Code viel aufgeräumter als lange else-if-Ketten.',
+        'Wichtig: Beende jeden case-Block mit break; – sonst rutscht die Ausführung direkt in den nächsten case darunter („Fall-Through“)!',
       ],
       codeExample: '''#include <stdio.h>
 
 int main(void) {
-    int menue_wahl = 2;
+    int menue_wahl = 2; // Benutzerauswahl (nur Ganzzahlen / char in switch erlaubt!)
 
     switch (menue_wahl) {
-        case 1:
+        case 1: // Fall menue_wahl == 1
             printf("Starte Backup...\\n");
-            break;
-        case 2:
+            break; // Verlaesst den switch-Block sofort!
+
+        case 2: // Fall menue_wahl == 2
             printf("Pruefe Netzwerk-Status...\\n");
-            break;
-        default:
+            break; // Verhindert Fall-Through in den default-Zweig!
+
+        default: // Greift automatisch bei allen anderen Zahlen (z.B. 99)
             printf("Unbekannte Auswahl: %d\\n", menue_wahl);
             break;
     }
+
     return 0;
 }''',
-      codeCaption: 'Übersichtliches Auswahlmenü mit switch, case, break und Auffangnetz default',
+      codeCaption: 'Auswahlmenü mit switch, case, break und default',
       calloutType: CalloutType.merksatz,
-      calloutTitle: 'Merksatz: Keine Bereichsketten wie 10 < x < 20 schreiben!',
+      calloutTitle: 'Merksatz: Niemals 10 < x < 20 in C schreiben!',
       calloutText:
-          'In der Mathematik schreibt man 10 < x < 20 – in C funktioniert das NICHT wie erwartet! Schreibe in C immer zwei getrennte Vergleiche mit UND: x > 10 && x < 20.',
+          'Mathematische Kettenvergleiche wie 10 < x < 20 rechnet C von links nach rechts als (10 < x) < 20 -> also 0 < 20 oder 1 < 20 (IMMER wahr!). Schreibe immer sauber: x > 10 && x < 20.',
     ),
   ],
   exercises: [
@@ -82,7 +91,7 @@ int main(void) {
         McOption(
           text: 'if (1 <= port_nr <= 65535)',
           explanation:
-              'Böse C-Falle! 1 <= port_nr ergibt 0 oder 1, und 0 bzw. 1 ist IMMER <= 65535 – selbst für port_nr = -999 oder 999999 wäre das wahr!',
+              'Böse C-Falle! 1 <= port_nr ergibt 0 oder 1, und 0 bzw. 1 ist IMMER <= 65535 – selbst für port_nr = -999 wäre das wahr!',
         ),
         McOption(
           text: 'if (port_nr >= 1 && port_nr <= 65535)',
@@ -92,7 +101,7 @@ int main(void) {
         McOption(
           text: 'if (port_nr >= 1 || port_nr <= 65535)',
           explanation:
-              'Falsch: Mit ODER (||) wäre jede Zahl auf der Welt wahr, denn jede Zahl ist entweder >= 1 oder <= 65535!',
+              'Falsch: Mit ODER (||) wäre jede beliebige Zahl wahr!',
         ),
         McOption(
           text: 'if (port_nr = 1 && port_nr = 65535)',
@@ -109,13 +118,13 @@ int main(void) {
       title: 'Fall-Through im switch-Block durchschauen',
       question:
           'Was gibt dieser switch-Ausschnitt für int code = 1; auf der Konsole aus?',
-      codeSnippet: '''int code = 1;
+      codeSnippet: '''int code = 1; // Startwert ist 1
 switch (code) {
     case 1:
-        printf("A");
+        printf("A"); // ACHTUNG: Hier steht kein break;!
     case 2:
         printf("B");
-        break;
+        break;       // Erst hier wird gestoppt!
     default:
         printf("C");
 }''',
@@ -153,9 +162,10 @@ switch (code) {
       codeSnippet: '''#include <stdio.h>
 
 int main(void) {
-    int fehler_code = 0;
-    int wartung_aktiv = 1;
+    int fehler_code = 0;   // 0 = kein Fehler
+    int wartung_aktiv = 1; // 1 = Wartungsmodus ist eingeschaltet (wahr)
 
+    // !wartung_aktiv dreht 1 (wahr) um zu 0 (falsch):
     if (fehler_code == 0 && !wartung_aktiv) {
         printf("ONLINE");
     } else if (fehler_code == 0 && wartung_aktiv) {
@@ -172,7 +182,7 @@ int main(void) {
       caseSensitive: true,
       normalizeCWhitespace: false,
       hints: [
-        'Tipp 1: wartung_aktiv ist 1 (wahr). Damit ist !wartung_aktiv (NICHT wahr) gleich 0 (falsch) -> das erste if scheitert!',
+        'Tipp 1: wartung_aktiv ist 1 (wahr). Damit ist !wartung_aktiv gleich 0 (falsch) -> das erste if scheitert!',
         'Tipp 2: Im else if sind sowohl fehler_code == 0 als auch wartung_aktiv wahr.',
       ],
       sampleSolution: 'WARTUNG',
@@ -185,13 +195,13 @@ int main(void) {
       dayNumber: 4,
       title: 'Finde den Bug: Alarm schlägt trotz 0 Fehlern immer an!',
       instructions:
-          'Obwohl anzahl_fehler sauber auf 0 steht, ruft dieses Programm jedes Mal „ALARM: 1 Fehler entdeckt!“ aus! Klicke auf die schuldige Zeile und repariere sie.',
+          'Obwohl anzahl_fehler sauber auf 0 steht, meldet dieses Programm jedes Mal „ALARM: 1 Fehler entdeckt!“! Klicke auf die schuldige Zeile und repariere sie.',
       buggyLines: [
         '#include <stdio.h>',
         '',
         'int main(void) {',
-        '    int anzahl_fehler = 0;',
-        '    if (anzahl_fehler = 1) {',
+        '    int anzahl_fehler = 0; // Aktuell liegen null Fehler vor',
+        '    if (anzahl_fehler = 1) { // Pruefen, ob genau 1 Fehler vorliegt',
         '        printf("ALARM: %d Fehler entdeckt!\\n", anzahl_fehler);',
         '    } else {',
         '        printf("System fehlerfrei.\\n");',
@@ -203,12 +213,13 @@ int main(void) {
       acceptedFixedLines: [
         'if (anzahl_fehler == 1) {',
         'if (1 == anzahl_fehler) {',
+        'if (anzahl_fehler == 1) { // Pruefen, ob genau 1 Fehler vorliegt',
       ],
       fullFixedCode: '''#include <stdio.h>
 
 int main(void) {
-    int anzahl_fehler = 0;
-    if (anzahl_fehler == 1) {
+    int anzahl_fehler = 0; // Aktuell liegen null Fehler vor
+    if (anzahl_fehler == 1) { // Richtig: == vergleicht ohne zu ueberschreiben!
         printf("ALARM: %d Fehler entdeckt!\\n", anzahl_fehler);
     } else {
         printf("System fehlerfrei.\\n");
@@ -217,72 +228,85 @@ int main(void) {
 }''',
       hints: [
         'Tipp 1: Schau in die Bedingung in Zeile 5 – warum hat sich anzahl_fehler plötzlich von 0 auf 1 verändert?',
-        'Tipp 2: Statt = (Zuweisung) brauchst du == für den Vergleich!',
+        'Tipp 2: Statt = (Zuweisung) brauchst du == für den Vergleich: if (anzahl_fehler == 1) {',
       ],
       explanation:
           'In Zeile 5 überschrieb anzahl_fehler = 1 die Variable mit 1 und wertete den Ausdruck zu 1 (wahr) aus. Mit == bleibt anzahl_fehler unangetastet auf 0!',
       xp: 35,
     ),
-    IdePracticeExercise(
-      id: 'c4_ide1',
+    CodeLabExercise(
+      id: 'c4_lab1',
       dayNumber: 4,
-      title: 'Online-IDE Challenge: HTTP-Status & Port-Wächter',
+      title: 'Code-Labor: HTTP-Status-Wächter mit if & switch/case',
       scenario:
-          'Schreibe ein Diagnose-Tool für Web-Admins: Der Benutzer gibt einen HTTP-Statuscode (z. B. 200, 301, 403, 404, 500) ein und erhält sofort eine präzise Klartext-Diagnose!',
-      requirements: [
-        'Lies int status_code per scanf("%i", &status_code); ein.',
-        'Prüfe zuerst mit if (status_code < 100 || status_code > 599), ob die Zahl überhaupt ein gültiger HTTP-Code sein kann.',
-        'Werte die bekanntesten Codes (200, 301, 403, 404, 500) in einem switch(status_code)-Block mit break und default aus.',
+          'Programmiere direkt im Editor einen HTTP-Status-Prüfer: Fange ungültige Zahlen außerhalb von 100..599 mit if und || ab und werte danach mindestens die Codes 200 und 404 in einem switch-Block mit break und default aus!',
+      checkRules: [
+        CodeCheckRule(
+          requirementLabel: 'Ungültigen Bereich mit if (status_code < 100 || status_code > 599) abfangen.',
+          regExpPattern: r'if\s*\(\s*status_code\s*<\s*100\s*\|\|\s*status_code\s*>\s*599\s*\)',
+          hintIfMissing: 'Nutze das logische ODER: if (status_code < 100 || status_code > 599)',
+        ),
+        CodeCheckRule(
+          requirementLabel: 'Einen switch (status_code)-Block mit mindestens case 200: und case 404: anlegen.',
+          regExpPattern: r'switch\s*\(\s*status_code\s*\)[\s\S]*case\s+200\s*:[\s\S]*case\s+404\s*:',
+          hintIfMissing: 'Baue switch (status_code) { case 200: ... case 404: ... } auf.',
+        ),
+        CodeCheckRule(
+          requirementLabel: 'break; und einen default:-Zweig im switch-Block verwenden.',
+          regExpPattern: r'break\s*;[\s\S]*default\s*:',
+          hintIfMissing: 'Beende deine case-Zweige mit break; und ergänze unten default:.',
+        ),
       ],
       starterCode: '''#include <stdio.h>
 
 int main(void) {
-    int status_code = 0;
-    printf("HTTP-Statuscode eingeben (z.B. 200, 404, 500): ");
-    scanf("%i", &status_code);
+    int status_code = 200; // Zum Testen vorbelegt
 
-    // TODO 1: Ungueltige Zahlen (< 100 oder > 599) mit if abfangen
+    // TODO 1: Pruefe mit if (status_code < 100 || status_code > 599)
+    //         auf ungueltige Eingaben und gib eine Warnung aus!
 
-    // TODO 2: switch (status_code) fuer 200, 301, 403, 404, 500 + default
+
+    // TODO 2: Baue einen switch (status_code) Block mit:
+    //         - case 200: (OK + break;)
+    //         - case 404: (Nicht gefunden + break;)
+    //         - default:  (Sonstiger Code + break;)
+
 
     return 0;
 }''',
+      simulatedTerminalOutput: '''200 OK -> Webseite antwortet fehlerfrei!
+
+[Prozess beendet mit Exit-Code 0]''',
       solutionCode: '''#include <stdio.h>
 
 int main(void) {
-    int status_code = 0;
-    printf("HTTP-Statuscode eingeben (z.B. 200, 404, 500): ");
-    scanf("%i", &status_code);
+    int status_code = 200; // Gepruefter HTTP-Statuscode
 
+    // Schritt 1: Zahlen ausserhalb von 100..599 vorab abfangen (Guard Clause)
     if (status_code < 100 || status_code > 599) {
-        printf("Ungueltiger Code %d! HTTP-Codes liegen zwischen 100 und 599.\\n", status_code);
-        return 1;
+        printf("Ungueltiger HTTP-Code: %d\\n", status_code);
+        return 1; // Mit Fehlercode 1 abbrechen
     }
 
+    // Schritt 2: Bekannte Statuscodes per switch/case klassifizieren
     switch (status_code) {
-        case 200:
-            printf("200 OK -> Anfrage erfolgreich!\\n");
+        case 200: // Anfrage erfolgreich
+            printf("200 OK -> Webseite antwortet fehlerfrei!\\n");
+            break; // Wichtig: Verhindert Fall-Through!
+
+        case 404: // Ressource nicht vorhanden
+            printf("404 Not Found -> Seite nicht gefunden!\\n");
             break;
-        case 301:
-            printf("301 Moved Permanently -> Weiterleitung pruefen.\\n");
-            break;
-        case 403:
-            printf("403 Forbidden -> Zugriffsrechte fehlen!\\n");
-            break;
-        case 404:
-            printf("404 Not Found -> Pfad oder Datei existiert nicht.\\n");
-            break;
-        case 500:
-            printf("500 Internal Server Error -> Server-Logbuch pruefen!\\n");
-            break;
-        default:
-            printf("Statuscode %d ist gueltig, aber kein hinterlegter Standardfall.\\n", status_code);
+
+        default: // Alle anderen gueltigen HTTP-Codes
+            printf("HTTP-Status %d erhalten.\\n", status_code);
             break;
     }
+
     return 0;
 }''',
       solutionExplanation:
-          'if mit || fängt unmögliche Zahlenbereiche sauber ab, während switch/case die konkreten Statusnummern übersichtlich und schnell zuordnet.',
+          'Die Kombination aus if mit || (für Zahlenbereiche) und switch/case mit break (für exakte Einzelwerte) macht deinen Entscheidungscode übersichtlich und wasserdicht.',
       xp: 50,
     ),
   ],

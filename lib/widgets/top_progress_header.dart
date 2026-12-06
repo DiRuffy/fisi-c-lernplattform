@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../data/curriculum_data.dart';
 import '../providers/progress_provider.dart';
-import '../utils/ide_launcher.dart';
 
 class TopProgressHeader extends StatelessWidget {
   final bool isCompactLayout;
@@ -172,7 +171,6 @@ class TopProgressHeader extends StatelessWidget {
               ],
             ),
 
-            // Rechts: Combo + XP/Rang + Streak + Arcade + C-Compiler + Theme + Reset
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 8,
@@ -253,16 +251,16 @@ class TopProgressHeader extends StatelessWidget {
                   ),
                 ),
 
-                // Externe Online-IDE öffnen
-                FilledButton.icon(
-                  onPressed: () => IdeLauncher.openOnlineIde(context),
+                // Schnellzugriff direkt in der App: %-Formatierer-Kürzel!
+                FilledButton.tonalIcon(
+                  onPressed: () => progress.selectNavIndex(12),
                   style: FilledButton.styleFrom(
                     visualDensity: VisualDensity.compact,
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   ),
-                  icon: const Icon(Icons.terminal_rounded, size: 17),
+                  icon: const Icon(Icons.percent_rounded, size: 16),
                   label: const Text(
-                    'C-Compiler öffnen',
+                    '%-Formatierer',
                     style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                   ),
                 ),

@@ -230,6 +230,17 @@ class ArcadeData {
       backAnswer: '&num holt die Adresse von num.\nptr speichert diese Adresse.\n*ptr (Dereferenzierung) greift auf den WERT an dieser Adresse zu!',
     ),
     FlashcardItem(
+      chapterTag: 'Kap. 6 · Stack vs. Heap',
+      frontQuestion: 'Worin unterscheiden sich Stack und Heap beim Speichermanagement?',
+      backAnswer: 'Stack: Klein, superschnell, räumt lokale Variablen am Ende von {...} automatisch ab.\nHeap: Großer dynamischer RAM via malloc() – bleibt bestehen, bis du manuell free(ptr) aufrufst!',
+      codeHint: 'int *p = malloc(sizeof(int)); // ... free(p); p = NULL;',
+    ),
+    FlashcardItem(
+      chapterTag: 'Kap. 6 · Memory Leak',
+      frontQuestion: 'Was passiert, wenn man nach malloc() den Aufruf von free() vergisst?',
+      backAnswer: 'Es entsteht ein Memory Leak: Der reservierte Block bleibt im RAM blockiert, bis der Prozess endet (bei Server-Diensten läuft der RAM voll!).',
+    ),
+    FlashcardItem(
       chapterTag: 'Kap. 7 & 8 · Arrays & Funktionen',
       frontQuestion: 'Warum braucht ein String mit 5 Buchstaben mindestens ein char-Array der Größe 6?',
       backAnswer: 'Wegen des unsichtbaren Nullbytes \'\\0\' ganz am Ende, das printf und strlen signalisiert, wo der Text aufhört!',

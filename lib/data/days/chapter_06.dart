@@ -3,71 +3,110 @@ import '../../models/course_models.dart';
 final CourseDay chapter06 = CourseDay(
   dayNumber: 6,
   emoji: '🧭',
-  title: '6. Pointer – Zeiger',
-  subtitle: 'Keine Angst vor dem Sternchen: Speicheradressen (&), Dereferenzierung (*) & NULL',
-  fisiFocus: 'Direktnavigation im Arbeitsspeicher – das Herzstück von C für Arrays & Systemfunktionen!',
-  estimatedMinutes: 40,
+  title: '6. Pointer, Stack vs. Heap & malloc()',
+  subtitle: 'Speicheradressen (&), Dereferenzierung (*), Stack vs. Heap sowie dynamisches RAM mit malloc & free',
+  fisiFocus: 'Warum es Pointer wirklich gibt: Dynamisches Speichermanagement im RAM & Schutz vor Memory Leaks!',
+  estimatedMinutes: 45,
   learningGoals: [
-    'Verstehen, warum Kapitel 6 in unserem Kurs bewusst VOR Arrays & Funktionen kommt: Ein Pointer speichert einfach eine RAM-Hausnummer!',
-    'Den Adressoperator & („Wo wohnst du?“) und den Dereferenzierungsoperator * („Was liegt in diesem Zimmer?“) sicher unterscheiden.',
-    'Zeiger mit passendem Zieltyp deklarieren (int *zeiger = &num;) und Adressen mit %p sichtbar machen.',
-    'Ungenutzte Zeiger konsequent mit NULL absichern, um gefährliches Undefined Behaviour zu verhindern.',
+    'Den Adressoperator & („Wo wohnt die Variable?“) und den Dereferenzierungsoperator * („Wert an dieser Adresse lesen/ändern“) sicher beherrschen.',
+    'Den fundamentalen Unterschied zwischen Stack (automatisch, klein, schnell) und Heap (dynamisch, groß, manuell verwaltet) erklären.',
+    'Dynamischen Speicher zur Laufzeit mit malloc(sizeof(...)) aus <stdlib.h> anfordern und immer gegen NULL prüfen.',
+    'Reservierten Heap-Speicher sauber mit free(ptr) wieder freigeben (kein Memory Leak!) und ptr = NULL setzen.',
   ],
   theorySections: [
     TheorySection(
-      title: '6.1 Das Hotelzimmer-Modell: Was ist ein Pointer wirklich?',
+      title: '6.1 Das Hotelzimmer-Modell: Adressoperator (&) & Dereferenzierung (*)',
       paragraphs: [
-        'Viele haben Respekt vor Zeigern – dabei hast du sie in Kapitel 3 bei scanf("%i", &num) längst benutzt! Stell dir deinen Arbeitsspeicher (RAM) wie einen langen Hotelflur mit nummerierten Zimmern vor.',
-        'Steht int schatz = 99;, liegt die Zahl 99 z. B. in Zimmer 0x7ffe10. Ein Pointer (int *karte = &schatz;) ist einfach ein kleiner Notizzettel, auf dem NICHT die 99 steht, sondern die Zimmernummer 0x7ffe10!',
+        'Stell dir den Arbeitsspeicher (RAM) wie einen langen Hotelflur mit nummerierten Zimmern vor. Steht im Code int schatz = 42;, liegt die Zahl 42 z. B. in Zimmer 0x7ffe10.',
+        'Ein Pointer (int *zeiger = &schatz;) ist ein kleiner Notizzettel, auf dem NICHT die 42 steht, sondern genau diese Zimmernummer 0x7ffe10! Zeigt ein Pointer noch nirgendwohin, initialisieren wir ihn immer sicher mit NULL.',
       ],
       bulletPoints: [
-        '&schatz (Adressoperator): Verrät die Haus-/Zimmernummer von schatz im RAM.',
-        'int *karte (Sternchen bei der Deklaration): Sagt dem Compiler: „karte ist eine Zeiger-Variable, die auf ein int-Zimmer zeigt.“',
-        '*karte (Dereferenzierung im Code): „Geh zu der Zimmernummer auf dem Zettel und schau nach (oder ändere!), welcher Wert dort liegt!“',
+        '&schatz (Adressoperator): Holt die Speicheradresse („Zimmernummer“) von schatz.',
+        'int *zeiger (Sternchen bei der Deklaration): Definiert eine Zeiger-Variable für int-Adressen.',
+        '*zeiger (Dereferenzierung im Code): Springt zur gespeicherten Adresse und liest/ändert den Wert dort!',
       ],
       codeExample: '''#include <stdio.h>
 
 int main(void) {
-    int num = 42;
-    int *zeiger = &num; // Zettel mit der Speicheradresse von num!
+    int num = 42;       // Normale int-Variable (wohnt auf dem Stack)
+    int *zeiger = &num; // Zeiger speichert die RAM-Adresse von num
 
-    printf("Adresse im RAM (%%p):   %p\\n", (void *)zeiger);
-    printf("Wert ueber *zeiger:    %d\\n", *zeiger); // Liest 42!
+    // Mit %p machen wir die echte Speicheradresse sichtbar:
+    printf("Adresse im RAM:     %p\\n", (void *)zeiger);
 
-    // Magie: Wir aendern den Wert ueber den Zeiger!
+    // *zeiger (Dereferenzierung) holt den Wert an dieser Adresse (42):
+    printf("Wert ueber *zeiger: %d\\n", *zeiger);
+
+    // Fernsteuerung: Wir schreiben ueber den Zeiger eine 100 in das Zimmer!
     *zeiger = 100;
-    printf("Neuer Wert von `num`:  %d\\n", num);     // num ist jetzt 100!
+    printf("Neuer Wert in num:  %d\\n", num); // num ist jetzt 100!
+
     return 0;
 }''',
-      codeCaption: 'Fernsteuerung einer Variable über ihren Zeiger (*zeiger = 100)',
+      codeCaption: 'Zeiger-Grundlagen Zeile für Zeile kommentiert',
       calloutType: CalloutType.merksatz,
-      calloutTitle: 'Eselsbrücke: & = Adresse holen | * = Zum Ziel springen!',
+      calloutTitle: 'Eselsbrücke: & = Adresse holen | * = Zum Zielwert springen!',
       calloutText:
-          'Denk bei & an „Adresse“ (&num = Adresse von num) und bei * an einen Ziel-Stern auf der Schatzkarte (*zeiger = der Schatz am Zielort selbst)!',
+          'Denk bei & an „Adresse“ (&num = Adresse von num) und bei * an das Kreuz auf der Schatzkarte (*zeiger = der Schatz am Zielort)!',
     ),
     TheorySection(
-      title: '6.2 Sicherheitsgurt im Speicher: NULL-Pointer statt Wildwest',
+      title: '6.2 Wo wohnen deine Daten? Stack vs. Heap im Direktvergleich',
       paragraphs: [
-        'Was passiert, wenn du int *wilder_zeiger; ohne Startwert anlegst? Auf dem Zettel steht irgendeine zufällige Hausnummer im RAM! Schreibst du dann *wilder_zeiger = 5;, überschreibst du fremden Speicher – willkommen im schlimmsten Undefined Behaviour!',
-        'Goldene C-Regel: Zeigt ein Pointer (noch) auf keine echte Variable, setze ihn sofort auf NULL (aus <stdio.h> / <stddef.h>). Auf NULL kannst du jederzeit sicher mit if (zeiger != NULL) prüfen!',
+        'Jetzt lüften wir das größte Geheimnis von C: Warum braucht man Pointer überhaupt so dringend? Weil der Arbeitsspeicher deines Programms in zwei völlig unterschiedliche Welten aufgeteilt ist – den Stack und den Heap!',
+        'Alle normalen lokalen Variablen (int num = 5;) landen auf dem Stack. Doch wenn dein Server-Programm erst zur Laufzeit erfährt, wie viel Speicher es braucht (oder Daten länger leben sollen als eine einzelne Funktion), bestellst du Speicher auf dem großen Heap – und Heap-Speicher hat KEINEN Variablennamen, sondern ist NUR über einen Pointer erreichbar!',
+      ],
+      table: TheoryTable(
+        headers: ['Eigenschaft', 'Stack (Stapelspeicher)', 'Heap (Halde / Dynamisch)'],
+        rows: [
+          ['Verwaltung', 'Vollautomatisch vom Compiler', 'Manuell durch dich (malloc / free)'],
+          ['Größe', 'Klein & begrenzt (meist 1–8 MB)', 'Riesig (fast der gesamte freie Server-RAM)'],
+          ['Tempo', 'Extrem schnell', 'Minimal langsamer (Verwaltungsaufwand)'],
+          ['Lebensdauer', 'Stirbt automatisch am Ende von { ... }', 'Bleibt bestehen, bis du free(ptr) aufrufst!'],
+          ['Typischer Fehler', 'Stack Overflow (zu tiefer/großer Stapel)', 'Memory Leak (free vergessen!)'],
+        ],
+      ),
+      calloutType: CalloutType.fisiPraxis,
+      calloutTitle: 'FiSi-Praxisbezug: Was ist ein „Memory Leak“ auf einem Server?',
+      calloutText:
+          'Fordert ein C-Hintergrunddienst in einer Schleife immer wieder Speicher auf dem Heap an, ohne ihn je freizugeben, wächst der RAM-Verbrauch Stunde um Stunde bis auf 100 % – bis das Betriebssystem den Prozess per „Out-Of-Memory (OOM) Killer“ abschießt!',
+    ),
+    TheorySection(
+      title: '6.3 Dynamischer Speicher mit malloc() & Aufräumen mit free()',
+      paragraphs: [
+        'Für den Heap bindest du <stdlib.h> (Standard Library) ein. Mit malloc(anzahl_bytes) („memory allocation“) reservierst du Bytes auf dem Heap und erhältst die Startadresse als Pointer zurück (oder NULL, falls der RAM voll ist!).',
+        'Sobald du den Speicher nicht mehr brauchst, gibst du ihn mit free(ptr); an das Betriebssystem zurück und setzt ptr = NULL; (damit kein „Dangling Pointer“ auf bereits freigegebenen Speicher zurückbleibt!):',
       ],
       codeExample: '''#include <stdio.h>
+#include <stdlib.h> // PFLICHT-Header fuer malloc() und free()!
 
 int main(void) {
-    int *sicherer_ptr = NULL; // Zeigt definiert ins „Nirgendwo“
+    // 1. Auf dem Heap exakt so viele Bytes anfordern, wie ein int benoetigt (meist 4 Byte):
+    int *heap_zahl = malloc(sizeof(int));
 
-    if (sicherer_ptr != NULL) {
-        printf("Wert: %d\\n", *sicherer_ptr);
-    } else {
-        printf("Stopp! Zeiger ist NULL – kein Absturz riskiert.\\n");
+    // 2. PFLICHT-SICHERHEITSCHECK: Hat das Betriebssystem uns Speicher gegeben?
+    if (heap_zahl == NULL) {
+        printf("Fehler: Kein freier Arbeitsspeicher mehr verfuegbar!\\n");
+        return 1; // Sauber mit Fehlercode abbrechen statt abzustuerzen!
     }
+
+    // 3. Heap-Speicher ueber Dereferenzierung (*heap_zahl) beschreiben und lesen:
+    *heap_zahl = 2026;
+    printf("Wert auf dem Heap: %d (Adresse: %p)\\n",
+           *heap_zahl, (void *)heap_zahl);
+
+    // 4. AUFRAEUMEN: Reservierten Speicher wieder ans Betriebssystem zurueckgeben!
+    free(heap_zahl);
+
+    // 5. Zeiger entschärfen (verhindert versehentliches "Use-After-Free"):
+    heap_zahl = NULL;
+
     return 0;
 }''',
-      codeCaption: 'Lebensversicherung gegen Abstürze: Initialisierung mit NULL & Vorab-Check',
+      codeCaption: 'Der goldene 5-Schritte-Lebenszyklus für Heap-Speicher mit malloc() & free()',
       calloutType: CalloutType.stolperfalle,
-      calloutTitle: 'Achtung Stolperfalle: Zieltyp muss passen!',
+      calloutTitle: 'Achtung Stolperfalle: Nach free(ptr) niemals weiter *ptr nutzen!',
       calloutText:
-          'Ein int * darf nur auf eine int-Variable zeigen, ein double * nur auf ein double! Denn beim Dereferenzieren (*ptr) muss C genau wissen, ob am Zielort 4 Bytes (int) oder 8 Bytes (double) gelesen werden müssen.',
+          'Sobald du free(heap_zahl); aufgerufen hast, gehört das „Hotelzimmer“ wieder dem Betriebssystem! Greifst du danach trotzdem noch über *heap_zahl darauf zu („Use-After-Free“), entsteht gefährliches Undefined Behaviour. Setze den Zeiger nach free() deshalb immer direkt auf NULL!',
     ),
   ],
   exercises: [
@@ -81,7 +120,7 @@ int main(void) {
         McOption(
           text: 'ptr',
           explanation:
-              'Falsch: ptr ohne Sternchen ist der Zettel selbst – also die Speicheradresse (z. B. 0x7ffd...), nicht der Wert 25!',
+              'Falsch: ptr ohne Sternchen ist der Zettel selbst – also die Speicheradresse, nicht der Wert 25!',
         ),
         McOption(
           text: '*ptr',
@@ -105,32 +144,32 @@ int main(void) {
     MultipleChoiceExercise(
       id: 'c6_mc2',
       dayNumber: 6,
-      title: 'Warum initialisiert man freie Zeiger mit NULL?',
+      title: 'Stack vs. Heap & Memory Leaks verstehen',
       question:
-          'Welchen großen Vorteil hat int *daten_ptr = NULL; gegenüber einem uninitialisierten int *daten_ptr;?',
+          'Welche Aussage über Stack, Heap, malloc() und free() in C ist vollkommen richtig?',
       options: [
         McOption(
-          text: 'Ein uninitialisierter Zeiger zeigt auf eine zufällige Müll-Adresse; mit NULL ist er eindeutig als „leer“ markiert und lässt sich per if (daten_ptr != NULL) sicher abfragen.',
+          text: 'Lokale Variablen auf dem Stack muss man am Ende von main() immer manuell mit free() löschen.',
           explanation:
-              'Exakt! Einen zufälligen Müll-Zeiger kann kein if-Check der Welt erkennen – NULL hingegen schon!',
+              'Auf keinen Fall! Stack-Variablen räumt C automatisch auf – free() darf AUSSCHLIESSLICH für Heap-Speicher aus malloc/calloc/realloc aufgerufen werden!',
         ),
         McOption(
-          text: 'NULL sorgt dafür, dass man *daten_ptr = 99; jederzeit gefahrlos ausführen darf.',
+          text: 'Speicher aus malloc() liegt auf dem Heap, bleibt bis zum Aufruf von free() reserviert und liefert NULL zurück, falls kein RAM mehr verfügbar ist.',
           explanation:
-              'Vorsicht! Einen NULL-Zeiger darf man NICHT dereferenzieren (*daten_ptr knallt bei NULL sofort) – NULL dient gerade dazu, vorher per if zu prüfen!',
+              'Exakt richtig! Auf dem Heap hast du die volle Kontrolle – inklusive der Pflicht, auf NULL zu prüfen und mit free() gegen Memory Leaks aufzuräumen.',
         ),
         McOption(
-          text: 'NULL halbiert die Größe des Pointers im Arbeitsspeicher.',
+          text: 'Der Stack ist viel größer als der Heap und fasst problemlos mehrere Gigabyte große Dateien.',
           explanation:
-              'Falsch: Auf einem 64-Bit-System ist jede Zeigervariable immer 8 Byte groß, egal ob NULL oder gültige Adresse.',
+              'Genau umgekehrt! Der Stack ist nur wenige Megabyte klein (Gefahr: Stack Overflow), während der Heap den großen freien Arbeitsspeicher nutzt.',
         ),
         McOption(
-          text: 'Es gibt keinen Unterschied, C setzt lokale Zeiger immer von allein auf NULL.',
+          text: 'malloc() ist in <stdio.h> definiert und setzt den reservierten Speicher garantiert immer auf 0.',
           explanation:
-              'Falsch: Lokale Variablen enthalten in C ohne explizite Zuweisung unvorhersehbare Zufallsbits!',
+              'Doppelt falsch: malloc() stammt aus <stdlib.h> und lässt den Speicher uninitialisiert (zufällige Alt-Bytes)!',
         ),
       ],
-      correctIndex: 0,
+      correctIndex: 1,
       xp: 25,
     ),
     ExactInputExercise(
@@ -142,12 +181,12 @@ int main(void) {
       codeSnippet: '''#include <stdio.h>
 
 int main(void) {
-    int a = 10;
-    int b = 20;
-    int *p = &a;
-    *p = *p + b;
-    p = &b;
-    *p = 5;
+    int a = 10;    // Variable a auf dem Stack
+    int b = 20;    // Variable b auf dem Stack
+    int *p = &a;   // Zeiger p zeigt zuerst auf a
+    *p = *p + b;   // Addiert b (20) auf den Zielwert von p (a wird 30!)
+    p = &b;        // Zeiger p wechselt das Ziel und zeigt jetzt auf b
+    *p = 5;        // Schreibt 5 an das neue Ziel (b wird 5!)
     printf("%d-%d", a, b);
     return 0;
 }''',
@@ -159,7 +198,7 @@ int main(void) {
       normalizeCWhitespace: false,
       hints: [
         'Tipp 1: Zuerst zeigt p auf a. *p = *p + b rechnet also a = 10 + 20 = 30!',
-        'Tipp 2: Danach wird der Zettel p umgebogen auf die Adresse von b (p = &b), und *p = 5 setzt b auf 5!',
+        'Tipp 2: Danach wird p auf die Adresse von b umgebogen (p = &b), und *p = 5 setzt b auf 5!',
       ],
       sampleSolution: '30-5',
       explanation:
@@ -169,85 +208,131 @@ int main(void) {
     BugFinderExercise(
       id: 'c6_bug1',
       dayNumber: 6,
-      title: 'Finde den Bug: Zeiger bekommt Zahl statt Hausnummer!',
+      title: 'Finde den Bug: Klassisches Memory Leak auf dem Heap!',
       instructions:
-          'Hier wollte jemand einen Zeiger auf pegel_db anlegen, hat aber die Zahl 80 als Speicheradresse eingetragen (Absturz-Garantie!). Klicke auf die fehlerhafte Zeile und korrigiere sie.',
+          'Dieses Programm reserviert dynamisch Speicher mit malloc(), setzt am Ende den Zeiger aber einfach auf NULL, OHNE den Heap-Speicher vorher freizugeben (der Speicher ist damit verloren -> Memory Leak!). Klicke auf Zeile 12 und füge vor bzw. stattdessen den korrekten Freigabe-Befehl ein!',
       buggyLines: [
         '#include <stdio.h>',
+        '#include <stdlib.h>',
         '',
         'int main(void) {',
-        '    int pegel_db = 80;',
-        '    int *pegel_ptr = pegel_db;',
-        '    printf("Signalpegel: %d dB\\n", *pegel_ptr);',
+        '    int *port_ptr = malloc(sizeof(int)); // 4 Byte auf dem Heap holen',
+        '    if (port_ptr == NULL) {',
+        '        return 1; // Abbruch falls RAM voll',
+        '    }',
+        '    *port_ptr = 443; // Wert in den Heap schreiben',
+        '    printf("HTTPS-Port: %d\\n", *port_ptr);',
+        '',
+        '    port_ptr = 0; // BUG: Speicher wurde nicht ans OS zurueckgegeben!',
         '    return 0;',
         '}',
       ],
-      buggyLineNumber: 5,
+      buggyLineNumber: 12,
       acceptedFixedLines: [
-        'int *pegel_ptr = &pegel_db;',
+        'free(port_ptr);',
+        'free(port_ptr); port_ptr = NULL;',
       ],
       fullFixedCode: '''#include <stdio.h>
+#include <stdlib.h>
 
 int main(void) {
-    int pegel_db = 80;
-    int *pegel_ptr = &pegel_db;
-    printf("Signalpegel: %d dB\\n", *pegel_ptr);
+    int *port_ptr = malloc(sizeof(int)); // 4 Byte auf dem Heap holen
+    if (port_ptr == NULL) {
+        return 1; // Abbruch falls RAM voll
+    }
+    *port_ptr = 443; // Wert in den Heap schreiben
+    printf("HTTPS-Port: %d\\n", *port_ptr);
+
+    // Richtig: Erst Heap-Speicher mit free() freigeben, danach Zeiger auf NULL setzen!
+    free(port_ptr);
+    port_ptr = NULL;
     return 0;
 }''',
       hints: [
-        'Tipp 1: Ein Pointer speichert keine nackte int-Zahl wie 80, sondern die ADRESSE von pegel_db!',
-        'Tipp 2: Setze in Zeile 5 den Adressoperator & vor pegel_db: int *pegel_ptr = &pegel_db;',
+        'Tipp 1: Überschreibst du port_ptr zuerst mit 0/NULL, hast du die Adresse des Heap-Blocks verloren und kannst ihn nie wieder aufräumen!',
+        'Tipp 2: Mit welcher Funktion aus <stdlib.h> gibt man malloc-Speicher frei? Schreibe: free(port_ptr);',
       ],
       explanation:
-          'Ohne & würde pegel_ptr auf die geschützte Speicheradresse 0x50 (= 80) zeigen. Mit &pegel_db speichert der Zeiger die echte RAM-Adresse der Variable.',
+          'Jedes malloc() braucht sein passendes free(port_ptr);! Überschreibt man den einzigen Zeiger vorher mit 0 oder NULL, bleibt der Block als „Memory Leak“ im RAM liegen.',
       xp: 35,
     ),
-    IdePracticeExercise(
-      id: 'c6_ide1',
+    CodeLabExercise(
+      id: 'c6_lab1',
       dayNumber: 6,
-      title: 'Online-IDE Challenge: RAM-Detektiv – Adressen live sichtbar machen',
+      title: 'Code-Labor: Sauberer Heap-Lebenszyklus mit malloc(), NULL-Check & free()',
       scenario:
-          'Mach das Unsichtbare sichtbar! Schreibe ein kleines Experiment in der Online-IDE, das zwei int-Variablen anlegt, ihre echten Hexadezimal-Adressen im RAM mit %p ausgibt und dann über einen einzigen Zeiger nacheinander beide Variablen verändert.',
-      requirements: [
-        'Deklariere int server_a = 10; und int server_b = 20;.',
-        'Lege einen Zeiger int *aktiv_ptr = &server_a; an und gib Adresse ((void *)aktiv_ptr mit %p) sowie Wert (*aktiv_ptr) aus.',
-        'Verdopple den Wert über *aktiv_ptr *= 2;, biege aktiv_ptr dann auf &server_b um und erhöhe auch diesen Wert über den Zeiger um +5.',
-        'Gib am Ende server_a und server_b direkt aus, um den Beweis zu sehen!',
+          'Trainiere das wichtigste Profi-Muster in C direkt hier im Editor: Reserviere Platz für eine double-Messgröße auf dem Heap mit malloc(sizeof(double)), sichere gegen NULL ab, weise per Dereferenzierung einen Wert zu und räume am Ende sauber mit free() auf!',
+      checkRules: [
+        CodeCheckRule(
+          requirementLabel: 'Header #include <stdlib.h> für malloc und free eingebunden lassen.',
+          regExpPattern: r'#include\s*<\s*stdlib\.h\s*>',
+          hintIfMissing: 'Achte darauf, dass #include <stdlib.h> oben im Code steht.',
+        ),
+        CodeCheckRule(
+          requirementLabel: 'Speicher für ein double per malloc(sizeof(double)) reservieren.',
+          regExpPattern: r'malloc\s*\(\s*sizeof\s*\(\s*double\s*\)\s*\)',
+          hintIfMissing: 'Schreibe: double *temp_ptr = malloc(sizeof(double));',
+        ),
+        CodeCheckRule(
+          requirementLabel: 'Sicherheitsprüfung if (temp_ptr == NULL) einbauen.',
+          regExpPattern: r'if\s*\(\s*(temp_ptr\s*==\s*NULL|NULL\s*==\s*temp_ptr|!\s*temp_ptr)\s*\)',
+          hintIfMissing: 'Prüfe direkt nach malloc: if (temp_ptr == NULL) { return 1; }',
+        ),
+        CodeCheckRule(
+          requirementLabel: 'Wert über *temp_ptr = ... schreiben und am Ende mit free(temp_ptr); freigeben!',
+          regExpPattern: r'\*\s*temp_ptr\s*=[\s\S]*free\s*\(\s*temp_ptr\s*\)\s*;',
+          hintIfMissing: 'Weise z. B. *temp_ptr = 21.5; zu und rufe am Schluss free(temp_ptr); auf.',
+        ),
       ],
       starterCode: '''#include <stdio.h>
+#include <stdlib.h> // Stellt malloc() und free() bereit
 
 int main(void) {
-    int server_a = 10;
-    int server_b = 20;
+    // TODO 1: Reserviere 8 Byte auf dem Heap fuer double *temp_ptr mit malloc(sizeof(double)):
+    double *temp_ptr = NULL;
 
-    // TODO 1: Zeiger int *aktiv_ptr auf server_a richten, Adresse (%p) & Wert ausgeben
+    // TODO 2: Pruefe mit if (temp_ptr == NULL), ob genug RAM vorhanden war (sonst return 1;):
 
-    // TODO 2: Wert ueber *aktiv_ptr verdoppeln, dann auf &server_b umbiegen und +5 rechnen
 
-    printf("Endstand -> server_a: %d | server_b: %d\\n", server_a, server_b);
+    // TODO 3: Schreibe per Dereferenzierung (*temp_ptr = 21.5;) einen Messwert in den Heap
+    //         und gib ihn mit printf("%.1f", *temp_ptr) aus:
+
+
+    // TODO 4: Gib den Heap-Speicher mit free(temp_ptr); wieder frei (kein Memory Leak!):
+
+
     return 0;
 }''',
+      simulatedTerminalOutput: '''Heap-Messwert gespeichert: 21.5 Grad Celsius
+Heap-Speicher sauber mit free() freigegeben!
+
+[Prozess beendet mit Exit-Code 0 | 0 Bytes Memory Leak]''',
       solutionCode: '''#include <stdio.h>
+#include <stdlib.h> // Fuer malloc() und free()
 
 int main(void) {
-    int server_a = 10;
-    int server_b = 20;
+    // 1. Speicher fuer genau einen double-Wert (8 Byte) auf dem Heap reservieren
+    double *temp_ptr = malloc(sizeof(double));
 
-    int *aktiv_ptr = &server_a;
-    printf("server_a wohnt an Adresse %p (Startwert: %d)\\n",
-           (void *)aktiv_ptr, *aktiv_ptr);
-    *aktiv_ptr *= 2;
+    // 2. Pflicht-Check: Hat malloc eine gueltige Adresse geliefert?
+    if (temp_ptr == NULL) {
+        printf("Fehler: Speicherreservierung fehlgeschlagen!\\n");
+        return 1;
+    }
 
-    aktiv_ptr = &server_b;
-    printf("server_b wohnt an Adresse %p (Startwert: %d)\\n",
-           (void *)aktiv_ptr, *aktiv_ptr);
-    *aktiv_ptr += 5;
+    // 3. Wert ueber Dereferenzierung (*) in den Heap-Block schreiben und ausgeben
+    *temp_ptr = 21.5;
+    printf("Heap-Messwert gespeichert: %.1f Grad Celsius\\n", *temp_ptr);
 
-    printf("Endstand -> server_a: %d | server_b: %d\\n", server_a, server_b);
+    // 4. Speicher ordentlich ans Betriebssystem zurueckgeben & Zeiger auf NULL setzen
+    free(temp_ptr);
+    temp_ptr = NULL;
+    printf("Heap-Speicher sauber mit free() freigegeben!\\n");
+
     return 0;
 }''',
       solutionExplanation:
-          'Wenn du auf die ausgegebenen %p-Adressen schaust, liegen server_a und server_b auf dem Stack oft exakt 4 Bytes (= sizeof(int)) nebeneinander! Und über denselben Zeiger konntest du beide Originale fernsteuern.',
+          'Exakt dieses Muster (malloc -> NULL-Check -> Arbeiten mit *ptr -> free -> ptr = NULL) unterscheidet sauberen, absturzsicheren Systemcode von wackeligem Anfängercode!',
       xp: 50,
     ),
   ],

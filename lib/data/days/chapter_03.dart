@@ -4,69 +4,91 @@ final CourseDay chapter03 = CourseDay(
   dayNumber: 3,
   emoji: '🎙️',
   title: '3. Ein- und Ausgabe (printf & scanf)',
-  subtitle: 'Formatierte Strings, die komplette Formatierer-Tabelle (%4d, %x, %.2f) & der Adressoperator &',
+  subtitle: 'Formatierte Strings, die große %-Formatierer-Übersicht (%4d, %x, %.2f) & der Adressoperator &',
   fisiFocus: 'Saubere Konsolentabellen mit %4d, Hexadezimal-Werte mit %x & Tastatureingaben direkt in den RAM lesen',
   estimatedMinutes: 35,
   learningGoals: [
-    'Formatierte Ausgaben mit printf() und allen wichtigen Formatierern aus Kapitel 3.1 gestalten.',
+    'Formatierte Ausgaben mit printf() und allen Formatierer-Kürzeln aus der Übersichtstabelle sicher gestalten.',
     'Spezial-Formatierer wie %4d (Mindestbreite), %u, %lu, %hd sowie %x (Hexadezimal) und %o (Oktal) gezielt einsetzen.',
-    'Kommazahlen mit %.2f auf die gewünschte Nachkommastellenzahl formatieren.',
-    'Benutzereingaben über scanf("%i", &num) bzw. scanf("%d", &num) mithilfe des Adressoperators & fehlerfrei einlesen.',
+    'Kommazahlen mit %.2f runden und den wichtigen Unterschied zwischen printf("%f") und scanf("%lf") bei double kennen.',
+    'Benutzereingaben über scanf("%i", &num) mithilfe des Adressoperators & fehlerfrei an den Speicherort schreiben.',
   ],
   theorySections: [
     TheorySection(
-      title: '3.1 Formatierte Ausgabe über printf & die Formatierer-Tabelle',
+      title: '3.1 Ausgabe über printf & Übersicht der %-Formatierer-Kürzel',
       paragraphs: [
-        'Mit printf() gibst du formatierte Strings aus: Überall dort, wo ein %-Formatierer im Text steht, setzt C das nächste übergebene Argument ein.',
-        'In Kapitel 3.1 unserer Übersicht stehen besonders nützliche Formatierer, mit denen du Zahlen rechtsbündig ausrichten oder sogar direkt ins Hexadezimal- oder Oktalsystem übersetzen kannst:',
+        'Mit printf() gibst du formatierte Strings aus: Jeder Formatierer beginnt mit einem Prozentzeichen (%) gefolgt von Buchstaben (und optionalen Breiten-/Nachkomma-Zahlen) und setzt das nächste übergebene Argument ein.',
+        'Hier findest du die komplette Übersichtstabelle der wichtigsten %-Kürzel für unseren Kurs (noch mehr Details und Filter findest du links unter „%-Formatierer-Kürzel“!):',
       ],
-      bulletPoints: [
-        '%d (oder %i) → Dezimale Ganzzahl (int) | %4d → Dezimalzahl mit mindestens 4 Stellen Breite (füllt links mit Leerzeichen auf – genial für Tabellen!)',
-        '%u → Vorzeichenlose Ganzzahl (unsigned int) | %lu → Große vorzeichenlose Zahl (unsigned long)',
-        '%hd → Kurze Ganzzahl (short)',
-        '%x → Hexadezimal (Basis 16, z. B. 255 wird zu ff) | %o → Oktal (Basis 8, wie bei Linux-Dateirechten 755!)',
-        '%f, %.2f → Kommazahl (float / double) mit exakter Anzahl Nachkommastellen nach dem Punkt',
-      ],
+      table: TheoryTable(
+        headers: ['Kürzel', 'Datentyp / Bedeutung', 'Beispiel -> Ausgabe'],
+        rows: [
+          ['%d, %i', 'dezimale Ganzzahl (int)', 'printf("%d", -42) -> -42'],
+          ['%4d', 'Ganzzahl mit min. 4 Stellen Breite', 'printf("[%4d]", 7) -> [   7]'],
+          ['%u', 'unsigned int (vorzeichenlos >= 0)', 'printf("%u", 500U) -> 500'],
+          ['%lu', 'unsigned long (große Zahl >= 0)', 'printf("%lu", 90000UL) -> 90000'],
+          ['%hd', 'short (kleine 2-Byte-Ganzzahl)', 'printf("%hd", 12) -> 12'],
+          ['%x, %o', 'Hexadezimal (Basis 16), Oktal (Basis 8)', '255 mit %x -> ff | 64 mit %o -> 100'],
+          ['%f, %.2f', 'Kommazahl (mit Nachkommastellen)', '12.346 mit %.2f -> 12.35'],
+          ['%c, %s', 'Einzelzeichen (\'A\'), String ("Text")', 'printf("%c | %s", \'C\', "Top")'],
+          ['%p, %%', 'Pointer-Adresse im RAM, echtes %-Zeichen', 'printf("%d%%", 99) -> 99%'],
+        ],
+      ),
       codeExample: '''#include <stdio.h>
 
 int main(void) {
+    // 1. Kommazahl mit Suffix F (float) in double speichern:
     double messwert = 12.34F;
-    int farbe_rot = 255;
 
+    // %.2f begrenzt die Ausgabe auf genau 2 Stellen nach dem Dezimalpunkt:
     printf("Der Wert von `messwert` ist %.2f\\n", messwert);
-    printf("Tabellen-Ausrichtung mit %%4d: [%4d]\\n", 7);   // -> [   7]
-    printf("255 in Hexadezimal (%%x):      %x\\n", farbe_rot); // -> ff
-    printf("64 in Oktal (%%o):             %o\\n", 64);        // -> 100
+
+    // 2. %4d sorgt fuer mindestens 4 Zeichen Breite (fuellt links 3 Leerzeichen auf):
+    printf("Rechtsbuendig mit %%4d: [%4d]\\n", 7);
+
+    // 3. Dieselbe Zahl (255) einmal dezimal (%d) und einmal hexadezimal (%x) anzeigen:
+    int farb_kanal = 255;
+    printf("Dezimal: %d | Hexadezimal: %x | Oktal: %o\\n",
+           farb_kanal, farb_kanal, 64);
+
     return 0;
 }''',
-      codeCaption: 'Praxiseinsatz der Formatierer aus der Übersichtstabelle',
+      codeCaption: 'Einsatz der wichtigsten %-Formatierer mit ausführlichen Kommentaren',
       calloutType: CalloutType.merksatz,
-      calloutTitle: 'Merksatz: %4d für Spaltenbreite vs. %.2f für Nachkommastellen!',
+      calloutTitle: 'Merksatz: %4d (ohne Punkt) vs. %.2f (mit Punkt)!',
       calloutText:
-          'Steht die Zahl OHNE Punkt vor dem Buchstaben (%4d), bestimmt sie die Mindest-Gesamtbreite (4 Zeichen breit). Steht ein PUNKT davor (%.2f), bestimmt sie die Stellen NACH dem Dezimalpunkt!',
+          'Zahl OHNE Punkt (%4d) = Mindest-Gesamtbreite (super für bündige Tabellen!). Zahl MIT Punkt (%.2f) = Anzahl der Stellen NACH dem Komma/Punkt!',
     ),
     TheorySection(
-      title: '3.2 Eingabe über scanf & warum das & lebenswichtig ist',
+      title: '3.2 Eingabe über scanf & warum das & unverzichtbar ist',
       paragraphs: [
-        'Damit dein Programm nicht jedes Mal mit denselben festen Zahlen rechnet, liest scanf() Tastatureingaben des Nutzers ein und legt den Wert direkt am Speicherort deiner Variable im RAM ab.',
-        'Genau dafür braucht scanf() zwingend den Adressoperator & („Kaufmanns-Und“) vor dem Variablennamen – sonst wüsste scanf() gar nicht, in welches „Briefkastenfach“ im Arbeitsspeicher die Zahl gelegt werden soll!',
+        'Mit scanf() liest dein Programm Benutzereingaben von der Tastatur ein und legt den erhaltenen Wert direkt an einem Speicherort im Arbeitsspeicher ab.',
+        'Genau dafür benötigt scanf() zwingend den Adressoperator & vor dem Variablennamen (&num = „Speicheradresse von num“)! Ohne & wüsste scanf() nicht, wohin im RAM geschrieben werden soll.',
       ],
       codeExample: '''#include <stdio.h>
 
 int main(void) {
-    int num = 0;
+    int num = 0;          // Ganze Zahl deklarieren und sauber mit 0 vorbelegen
+    double spannung = 0.0; // 8-Byte-Kommazahl vorbereiten
 
-    printf("Bitte eine ganze Zahl eingeben: ");
-    scanf("%i", &num); // %i oder %d liest Ganzzahl an die Adresse &num!
+    // Ganzzahl einlesen: %i (oder %d) + Adressoperator & vor num!
+    printf("Ganze Zahl eingeben: ");
+    scanf("%i", &num);
 
-    printf("Der eingegebene Wert ist %d\\n", num);
+    // WICHTIG bei double in scanf: Immer "%lf" (long float) statt "%f" nutzen!
+    printf("Spannung in Volt eingeben: ");
+    scanf("%lf", &spannung);
+
+    // Bei printf uebergibst du nur die Werte selbst (KEIN & vor den Variablen!):
+    printf("Eingegeben: num = %d, spannung = %.2f V\\n", num, spannung);
+
     return 0;
 }''',
-      codeCaption: 'Klassische Konsoleneingabe mit scanf("%i", &num)',
+      codeCaption: 'Sicheres Zusammenspiel aus scanf (mit &) und printf (ohne &)',
       calloutType: CalloutType.stolperfalle,
-      calloutTitle: 'Achtung Stolperfalle: Vergessenes & = Sofort-Absturz!',
+      calloutTitle: 'Achtung Stolperfalle: Vergessenes & = Undefined Behaviour!',
       calloutText:
-          'Bei printf("%d", num) übergibst du nur den WERT (kein &!). Bei scanf("%i", &num) MUSS das & stehen! Fehlt es bei scanf, landet deine Eingabe irgendwo im fremden Speicher -> „Undefined Behaviour“ bzw. sofortiger Programmabsturz!',
+          'Bei printf("%d", num) willst du nur den WERT anzeigen (kein &!). Bei scanf("%i", &num) MUSS das & stehen! Fehlt es, schreibt scanf an eine Fantasie-Adresse im Speicher -> sofortiger Absturz!',
     ),
   ],
   exercises: [
@@ -111,7 +133,7 @@ int main(void) {
         McOption(
           text: 'Das & ist rein optische Dekoration und könnte bei scanf auch weggelassen werden.',
           explanation:
-              'Gefährlich falsch! Lässt du das & bei scanf weg, greift C auf eine ungültige Speicheradresse zu und stürzt meistens sofort ab.',
+              'Gefährlich falsch! Lässt du das & bei scanf weg, greift C auf eine ungültige Speicheradresse zu und stürzt ab.',
         ),
         McOption(
           text: 'printf muss den Wert nur lesen; scanf hingegen muss den eingelesenen Wert an den Speicherort der Variable im RAM schreiben und benötigt dafür deren Speicheradresse (&num).',
@@ -126,7 +148,7 @@ int main(void) {
         McOption(
           text: 'Weil %i ohne & nur Hexadezimalzahlen akzeptiert.',
           explanation:
-              'Falsch: Auch Hex- oder Kommazahlen benötigen bei scanf immer die Zieladresse.',
+              'Falsch: Jedes Einlesen einer Einzelvariable mit scanf benötigt die Zieladresse.',
         ),
       ],
       correctIndex: 1,
@@ -141,9 +163,9 @@ int main(void) {
       codeSnippet: '''#include <stdio.h>
 
 int main(void) {
-    int zahl = 42;
-    int hex_wert = 15;
-    printf("[%4d|%x]", zahl, hex_wert);
+    int zahl = 42;     // Zweistellige Dezimalzahl
+    int hex_wert = 15; // 15 entspricht im Hex-System (0..9, a..f) dem Buchstaben f
+    printf("[%4d|%x]", zahl, hex_wert); // %4d = min. 4 breit, %x = Hexadezimal
     return 0;
 }''',
       placeholder: '[...|...]',
@@ -154,7 +176,7 @@ int main(void) {
       normalizeCWhitespace: false,
       hints: [
         'Tipp 1: "42" besteht schon aus 2 Ziffern. Damit %4d auf 4 Stellen Gesamtbreite kommt, stehen genau ZWEI Leerzeichen links vor der 42: "[  42".',
-        'Tipp 2: Was ist 15 im Hexadezimalsystem (0-9, a=10, b=11, c=12, d=13, e=14, f=15)? Kleinbuchstabe f (weil kleines %x)!',
+        'Tipp 2: 15 im Hexadezimalsystem ist der Kleinbuchstabe f (weil kleines %x)!',
       ],
       sampleSolution: '[  42|f]',
       explanation:
@@ -166,14 +188,14 @@ int main(void) {
       dayNumber: 3,
       title: 'Finde den Bug: Speicherzugriffsfehler beim Einlesen!',
       instructions:
-          'Der Compiler mit -Wall schlägt sofort Alarm, und beim Eintippen einer Zahl knallt das Programm weg. Klicke auf die fehlerhafte Zeile und füge das entscheidende Zeichen ein!',
+          'Mit -Wall schlägt gcc sofort Alarm, und beim Eintippen einer Zahl knallt das Programm weg. Klicke auf die fehlerhafte Zeile und füge das fehlende Zeichen ein!',
       buggyLines: [
         '#include <stdio.h>',
         '',
         'int main(void) {',
-        '    int eingabe_port = 0;',
-        '    printf("Port eingeben: ");',
-        '    scanf("%i", eingabe_port);',
+        '    int eingabe_port = 0; // Variable im RAM anlegen',
+        '    printf("Port eingeben: "); // Benutzer auffordern',
+        '    scanf("%i", eingabe_port); // Zahl von Tastatur lesen',
         '    printf("Port %d gespeichert!\\n", eingabe_port);',
         '    return 0;',
         '}',
@@ -182,13 +204,15 @@ int main(void) {
       acceptedFixedLines: [
         'scanf("%i", &eingabe_port);',
         'scanf("%d", &eingabe_port);',
+        'scanf("%i", &eingabe_port); // Zahl von Tastatur lesen',
+        'scanf("%d", &eingabe_port); // Zahl von Tastatur lesen',
       ],
       fullFixedCode: '''#include <stdio.h>
 
 int main(void) {
-    int eingabe_port = 0;
-    printf("Port eingeben: ");
-    scanf("%i", &eingabe_port);
+    int eingabe_port = 0; // Variable im RAM anlegen
+    printf("Port eingeben: "); // Benutzer auffordern
+    scanf("%i", &eingabe_port); // Richtig: & liefert die Speicheradresse!
     printf("Port %d gespeichert!\\n", eingabe_port);
     return 0;
 }''',
@@ -200,54 +224,73 @@ int main(void) {
           'Ohne & übergibst du den Zahlenwert 0 statt der Speicheradresse von eingabe_port. Erst &eingabe_port zeigt scanf den gültigen Speicherort im RAM.',
       xp: 35,
     ),
-    IdePracticeExercise(
-      id: 'c3_ide1',
+    CodeLabExercise(
+      id: 'c3_lab1',
       dayNumber: 3,
-      title: 'Online-IDE Challenge: Dein Zahlen-Konverter (Dezimal, Hex & Oktal)',
+      title: 'Code-Labor: Zahlen-Konverter mit scanf (&) sowie %4d, %x & %.2f',
       scenario:
-          'Als Systemintegrator begegnen dir Zahlen ständig in verschiedenen Darstellungen (IPv6/MACs in Hexadezimal, Linux-chmod-Rechte in Oktal). Baue einen universellen Zahlen-Umrechner mit scanf und printf!',
-      requirements: [
-        'Lies eine positive Ganzzahl int eingabe_zahl = 0; über scanf("%i", &eingabe_zahl); ein.',
-        'Gib dieselbe Zahl formatiert als 4-stellige Dezimalzahl (%4d), als Hexadezimalzahl (%x) und als Oktalzahl (%o) aus.',
-        'Lies zusätzlich einen double messwert mit scanf("%lf", &messwert) ein und gib ihn gerundet auf 2 Stellen (%.2f) aus.',
+          'Baue direkt hier im Editor deinen eigenen Zahlen-Konverter: Lies eine Ganzzahl mit scanf und Adressoperator & ein und gib sie als 4-stellige Dezimalzahl (%4d) sowie als Hexadezimalzahl (%x) aus!',
+      checkRules: [
+        CodeCheckRule(
+          requirementLabel: 'Ganzzahl eingabe_zahl per scanf("%i", &eingabe_zahl) oder "%d" mit & einlesen.',
+          regExpPattern: r'scanf\s*\(\s*"%[id]"\s*,\s*&\s*eingabe_zahl\s*\)\s*;',
+          hintIfMissing: 'Schreibe: scanf("%i", &eingabe_zahl); (mit & vor dem Namen!).',
+        ),
+        CodeCheckRule(
+          requirementLabel: 'Ausgabe mit Mindestbreite %4d und Hexadezimal %x in printf verwenden.',
+          regExpPattern: r'%4d[\s\S]*%x|%x[\s\S]*%4d',
+          hintIfMissing: 'Nutze sowohl %4d als auch %x in deinen printf-Ausgaben.',
+        ),
+        CodeCheckRule(
+          requirementLabel: 'Den Messwert messwert auf 2 Nachkommastellen gerundet mit %.2f ausgeben.',
+          regExpPattern: r'%\.2f',
+          hintIfMissing: 'Gib messwert mit dem Formatierer %.2f in printf aus.',
+        ),
       ],
       starterCode: '''#include <stdio.h>
 
 int main(void) {
-    int eingabe_zahl = 0;
-    double messwert = 0.0;
+    int eingabe_zahl = 255; // Startwert fuer unsere Simulation
+    double messwert = 12.346; // Kommazahl zum Runden
 
-    printf("Ganze Zahl eingeben (z.B. 255): ");
-    // TODO 1: eingabe_zahl mit scanf und & einlesen
+    printf("Ganze Zahl eingeben: ");
+    // TODO 1: Lies eingabe_zahl mit scanf und Adressoperator & ein!
 
-    printf("Kommazahl eingeben (z.B. 12.3456): ");
-    // TODO 2: messwert mit scanf("%lf", &messwert) einlesen
 
-    // TODO 3: Tabelle mit %4d, %x, %o und %.2f ausgeben
+    // TODO 2: Gib eingabe_zahl einmal mit %4d und einmal in Hex mit %x aus!
+
+
+    // TODO 3: Gib messwert gerundet auf 2 Stellen nach dem Punkt mit %.2f aus!
+
 
     return 0;
 }''',
+      simulatedTerminalOutput: '''Ganze Zahl eingeben: 255
+Dezimal (4 Stellen): [ 255] | Hexadezimal: ff
+Messwert gerundet:   12.35
+
+[Prozess beendet mit Exit-Code 0]''',
       solutionCode: '''#include <stdio.h>
 
 int main(void) {
-    int eingabe_zahl = 0;
-    double messwert = 0.0;
+    int eingabe_zahl = 255;   // Ganze Zahl vorbereiten
+    double messwert = 12.346; // Kommazahl vorbereiten
 
-    printf("Ganze Zahl eingeben (z.B. 255): ");
+    printf("Ganze Zahl eingeben: ");
+    // &eingabe_zahl uebergibt den exakten Speicherort im RAM an scanf:
     scanf("%i", &eingabe_zahl);
 
-    printf("Kommazahl eingeben (z.B. 12.3456): ");
-    scanf("%lf", &messwert);
+    // %4d richtet auf min. 4 Zeichen aus, %x zeigt den Wert im Hex-System:
+    printf("Dezimal (4 Stellen): [%4d] | Hexadezimal: %x\\n",
+           eingabe_zahl, eingabe_zahl);
 
-    printf("\\n=== Formatierer-Ausgabe ===\\n");
-    printf("Dezimal (min. 4 Stellen): %4d\\n", eingabe_zahl);
-    printf("Hexadezimal (Basis 16):   0x%x\\n", eingabe_zahl);
-    printf("Oktal (Basis 8):          0%o\\n", eingabe_zahl);
-    printf("Messwert gerundet:        %.2f\\n", messwert);
+    // %.2f rundet 12.346 kaufmaennisch auf 2 Nachkommastellen (12.35):
+    printf("Messwert gerundet:   %.2f\\n", messwert);
+
     return 0;
 }''',
       solutionExplanation:
-          'Das Tolle an printf: Im Speicher liegt eingabe_zahl immer als dieselbe Binärzahl – allein die Formatierer %4d, %x und %o entscheiden, in welchem Zahlensystem sie auf dem Bildschirm erscheint!',
+          'Im Speicher liegt immer dieselbe Binärzahl – allein die %-Formatierer (%4d, %x, %.2f) steuern, wie printf() die Bits für das menschliche Auge darstellt!',
       xp: 50,
     ),
   ],

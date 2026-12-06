@@ -4,72 +4,94 @@ final CourseDay chapter07 = CourseDay(
   dayNumber: 7,
   emoji: '📚',
   title: '7. Arrays und Strings',
-  subtitle: 'Zusammenhängende Speicherblöcke, 0-Index, Array-Pointer-Geheimnis & das Nullbyte \'\\0\'',
-  fisiFocus: 'Messreihen verarbeiten, Out-of-Bounds-Gefahren meistern & Texte sicher mit <string.h> prüfen',
+  subtitle: '0-Index, Array-Pointer-Bezug, dynamische Heap-Arrays mit malloc & Strings mit \'\\0\'',
+  fisiFocus: 'Feste Stack-Arrays vs. dynamische Heap-Arrays, Out-of-Bounds-Schutz & <string.h>',
   estimatedMinutes: 40,
   learningGoals: [
-    'Arrays als zusammenhängende Ketten gleichen Datentyps verstehen und sicher mit Index 0 bis n-1 ansprechen.',
-    'Erkennen, warum wir in Kapitel 6 erst Pointer gelernt haben: Der Array-Name zeigt direkt auf das erste Element (&werte[0])!',
-    'Verstehen, dass C-Strings ganz normale char-Arrays mit einem unsichtbaren Nullbyte \'\\0\' am Ende sind.',
-    'Wichtige String-Helfer aus <string.h> wie strlen() und strcmp(a, b) == 0 sicher anwenden.',
+    'Statische Arrays auf dem Stack anlegen und sicher mit Index 0 bis n-1 in Schleifen durchlaufen.',
+    'Die Brücke zu Kapitel 6 schlagen: Warum ein Array-Name wie ein Pointer wirkt – und wie man mit malloc(anzahl * sizeof(int)) dynamische Arrays auf dem Heap baut!',
+    'Verstehen, dass C-Strings ganz normale char-Arrays mit einem unsichtbaren Stopp-Nullbyte \'\\0\' am Ende sind.',
+    'Strings mithilfe von strlen() und strcmp(a, b) == 0 aus <string.h> fehlerfrei auswerten.',
   ],
   theorySections: [
     TheorySection(
-      title: '7.1 Arrays: Reihenhäuser im RAM & der Zusammenhang mit Pointern',
+      title: '7.1 Statische Stack-Arrays vs. Dynamische Heap-Arrays (malloc)',
       paragraphs: [
-        'Statt messwert_1, messwert_2, ... messwert_50 einzeln anzulegen, reserviert int messwerte[5]; fünf int-Zimmer direkt Wand an Wand im Speicher!',
-        'Gezählt wird in C IMMER ab Index 0! Bei 5 Elementen heißen die Plätze also 0, 1, 2, 3 und 4. Und jetzt zahlt sich Kapitel 6 aus: Der nackte Array-Name messwerte ist intern nichts anderes als ein Zeiger auf das allererste Element (&messwerte[0])!',
+        'Ein Array speichert mehrere Elemente DESSELBEN Datentyps direkt hintereinander im RAM. Gezählt wird in C ausnahmslos ab Index 0! Ein Array int werte[4] besitzt also nur die Plätze 0, 1, 2 und 3.',
+        'Und hier greift unser Wissen aus Kapitel 6 perfekt ineinander: Der Array-Name werte zeigt direkt auf das erste Element (&werte[0])! Deshalb kannst du mit malloc(anzahl * sizeof(int)) sogar auf dem Heap zur Laufzeit ein beliebig großes Array reservieren und ganz bequem mit der gewohnten Klammer-Schreibweise dyn_werte[i] benutzen!',
       ],
       codeExample: '''#include <stdio.h>
+#include <stdlib.h> // Fuer dynamische Heap-Arrays mit malloc / free
 
 int main(void) {
+    // VARIANTE A: Festes Array auf dem Stack (4 * 4 = 16 Byte, automatisches Aufraeumen)
     int latenzen_ms[4] = {12, 8, 25, 15};
+
+    // Elementanzahl bei lokalen Stack-Arrays berechnen (Gesamtbytes / Bytes pro Element):
     int anzahl = (int)(sizeof(latenzen_ms) / sizeof(latenzen_ms[0]));
 
+    // Wichtig: Schleife startet bei 0 und laeuft mit < anzahl (stoppt bei Index 3!):
     for (int i = 0; i < anzahl; i++) {
-        printf("Messung [%d]: %2d ms\\n", i, latenzen_ms[i]);
+        printf("Stack-Messung [%d]: %2d ms\\n", i, latenzen_ms[i]);
     }
 
-    // Aha-Moment aus Kapitel 6 (Pointer & Array):
-    printf("Erstes Element per Index:   %d\\n", latenzen_ms[0]);
-    printf("Erstes Element per Pointer: %d\\n", *latenzen_ms);
+    // VARIANTE B: Dynamisches Array auf dem Heap (Groesse erst zur Laufzeit bestimmt!)
+    int n = 3; // Koennte auch per scanf vom Benutzer eingegeben werden!
+    int *heap_liste = malloc(n * sizeof(int)); // Platz fuer n int-Werte auf dem Heap!
+
+    if (heap_liste != NULL) {
+        heap_liste[0] = 100; // Genau dieselbe [i]-Schreibweise wie beim normalen Array!
+        heap_liste[1] = 200;
+        heap_liste[2] = 300;
+        printf("Heap-Element [1]: %d\\n", heap_liste[1]);
+
+        free(heap_liste);  // Komplettes Heap-Array wieder freigeben!
+        heap_liste = NULL; // Zeiger absichern
+    }
+
     return 0;
 }''',
-      codeCaption: 'Sicherer Array-Durchlauf mit i < anzahl & die Verwandtschaft zu Pointern',
+      codeCaption: 'Direktvergleich: Statisches Array auf dem Stack vs. Dynamisches Array auf dem Heap',
       calloutType: CalloutType.stolperfalle,
-      calloutTitle: 'Achtung Undefined Behaviour: Niemals über Index n-1 hinausschießen!',
+      calloutTitle: 'Achtung Undefined Behaviour: Out-of-Bounds & sizeof bei Pointern!',
       calloutText:
-          'C prüft Array-Grenzen NICHT! Greifst du bei int latenzen_ms[4] auf latenzen_ms[4] zu, liest oder überschreibst du fremden Nachbarspeicher – der berühmteste Auslöser für Abstürze und Sicherheitslücken!',
+          '1. Greifst du bei einem 4er-Array auf Index 4 zu, liest/überschreibst du fremden Speicher (Out-of-Bounds)!\n2. Den Trick sizeof(arr)/sizeof(arr[0]) kannst du NUR bei echten Stack-Arrays nutzen – bei int *heap_liste liefert sizeof(heap_liste) nur die Größe des Pointers selbst (8 Byte)!',
     ),
     TheorySection(
       title: '7.2 Strings in C: char-Arrays mit Geheimagent \'\\0\'',
       paragraphs: [
-        'Überraschung: In C gibt es gar keinen eingebauten Basis-Datentyp „string“! Eine Zeichenkette ist schlicht ein char-Array, an dessen Ende ein spezielles Stoppschild steht: das Nullbyte \'\\0\' (Zahlenwert 0).',
-        'Deshalb belegt das Wort "C-Kurs" (6 sichtbare Zeichen) im Speicher 7 Bytes! Und weil Array-Namen Adressen sind, funktioniert bei scanf("%s", name) das Einlesen sogar OHNE zusätzliches & – noch sicherer ist für Texte aber fgets()!',
+        'In C gibt es keinen eigenen Datentyp „string“! Eine Zeichenkette ist ein char-Array, dessen Ende durch das unsichtbare Nullbyte \'\\0\' (Zahlenwert 0) markiert wird.',
+        'Deshalb benötigt das Wort "Admin" (5 sichtbare Buchstaben) im RAM mindestens 6 Bytes Platz! Für die Arbeit mit Strings bindest du <string.h> ein:',
       ],
       bulletPoints: [
-        'strlen(text) aus <string.h>: Zählt die sichtbaren Zeichen OHNE das \'\\0\' am Ende.',
-        'strcmp(a, b) == 0: Vergleicht zwei Strings inhaltlich – liefert 0 bei exakter Gleichheit! (Niemals a == b schreiben, das vergleicht nur Adressen!)',
+        'strlen(text): Zählt die sichtbaren Zeichen OHNE das \'\\0\' am Ende.',
+        'strcmp(a, b) == 0: Vergleicht zwei Strings Buchstabe für Buchstabe – gibt 0 zurück, wenn beide exakt gleich sind! (Niemals a == b nutzen, das vergleicht nur Adressen!)',
       ],
       codeExample: '''#include <stdio.h>
-#include <string.h>
+#include <string.h> // Stellt strlen() und strcmp() bereit
 
 int main(void) {
-    char host_name[32] = "srv_labor_01"; // Genug Platz inkl. '\\0'!
+    // 32 Bytes Puffer (reicht fuer bis zu 31 sichtbare Zeichen + 1 Nullbyte '\\0'):
+    char host_name[32] = "srv_labor_01";
 
+    // %s gibt Zeichen ab der Startadresse aus, bis es auf '\\0' trifft:
     printf("Host:   %s\\n", host_name);
+
+    // strlen() zaehlt die sichtbaren Buchstaben (hier 12):
     printf("Laenge: %d Zeichen\\n", (int)strlen(host_name));
 
+    // Inhaltsvergleich zweier Strings IMMER mit strcmp(...) == 0:
     if (strcmp(host_name, "srv_labor_01") == 0) {
         printf("Labor-Server erfolgreich identifiziert!\\n");
     }
+
     return 0;
 }''',
-      codeCaption: 'C-Strings verarbeiten und mit strcmp(...) == 0 inhaltlich vergleichen',
+      codeCaption: 'Sichere String-Verarbeitung mit Nullbyte-Reserve, strlen() und strcmp()',
       calloutType: CalloutType.merksatz,
-      calloutTitle: 'Merksatz: Immer +1 Byte Reserve für das Nullbyte \'\\0\'!',
+      calloutTitle: 'Merksatz: Immer +1 Byte für das Nullbyte \'\\0\' einplanen!',
       calloutText:
-          'Soll ein char-Array ein Wort mit maximal 10 Buchstaben speichern, deklariere mindestens char wort[11]; – sonst hat das abschließende \'\\0\' keinen Platz mehr!',
+          'Soll ein char-Array maximal 10 sichtbare Zeichen speichern, deklariere mindestens char wort[11]; – sonst hat das lebenswichtige Stoppschild \'\\0\' keinen Platz mehr!',
     ),
   ],
   exercises: [
@@ -107,32 +129,32 @@ int main(void) {
     MultipleChoiceExercise(
       id: 'c7_mc2',
       dayNumber: 7,
-      title: 'Array-Länge dynamisch berechnen',
+      title: 'Dynamisches Array für n Ganzzahlen auf dem Heap',
       question:
-          'Wie berechnet man in C robust die Anzahl der Elemente eines lokalen Arrays int werte[12];?',
+          'Welcher Aufruf reserviert auf dem Heap exakt genug Speicherplatz für ein dynamisches Array mit int anzahl = 50; Elementen vom Typ int?',
       options: [
         McOption(
-          text: 'sizeof(werte)',
+          text: 'int *arr = malloc(50);',
           explanation:
-              'Vorsicht: sizeof(werte) liefert die Gesamt-BYTES (12 * 4 = 48 Bytes), nicht die Elementanzahl 12!',
+              'Gefährlich zu klein! malloc(50) reserviert nur 50 einzelne BYTES – für 50 ints à 4 Byte bräuchtest du aber 200 Bytes!',
         ),
         McOption(
-          text: 'strlen(werte)',
+          text: 'int *arr = malloc(anzahl * sizeof(int));',
           explanation:
-              'Falsch: strlen() funktioniert nur für nullterminierte char-Strings, niemals für int-Arrays!',
+              'Perfekt! anzahl * sizeof(int) berechnet plattformunabhängig exakt die benötigte Byte-Anzahl (z. B. 50 * 4 = 200 Bytes) auf dem Heap.',
         ),
         McOption(
-          text: 'sizeof(werte) / sizeof(werte[0])',
+          text: 'int *arr = free(anzahl * sizeof(int));',
           explanation:
-              'Genau richtig! Gesamtgröße in Bytes (48) geteilt durch die Größe eines einzelnen Elements (4) ergibt exakt 12 Elemente.',
+              'Falsch: free() gibt Speicher wieder frei und reserviert keinen neuen.',
         ),
         McOption(
-          text: '&werte[0]',
+          text: 'int arr = malloc(sizeof(50));',
           explanation:
-              'Falsch: Das ist lediglich die Startadresse des ersten Elements im Speicher.',
+              'Falsch: sizeof(50) ist nur 4 Byte, und links fehlt obendrein der Pointer-Stern *!',
         ),
       ],
-      correctIndex: 2,
+      correctIndex: 1,
       xp: 25,
     ),
     ExactInputExercise(
@@ -144,12 +166,12 @@ int main(void) {
       codeSnippet: '''#include <stdio.h>
 
 int main(void) {
-    int daten[4] = {5, 10, 15, 20};
-    daten[1] = daten[0] + daten[3];
-    printf("%d|%d", *daten, daten[1]);
+    int daten[4] = {5, 10, 15, 20}; // Index 0=5, 1=10, 2=15, 3=20
+    daten[1] = daten[0] + daten[3]; // Ueberschreibt Index 1 mit 5 + 20
+    printf("%d|%d", *daten, daten[1]); // *daten zeigt auf das erste Element [0]!
     return 0;
 }''',
-      placeholder: '...- oder ...|...',
+      placeholder: '...|...',
       acceptedAnswers: [
         '5|25',
       ],
@@ -174,8 +196,8 @@ int main(void) {
         '#include <stdio.h>',
         '',
         'int main(void) {',
-        '    int ports[3] = {22, 80, 443};',
-        '    for (int i = 0; i <= 3; i++) {',
+        '    int ports[3] = {22, 80, 443}; // Gueltige Indizes: 0, 1 und 2',
+        '    for (int i = 0; i <= 3; i++) { // BUG: Laeuft auch noch fuer i == 3!',
         '        printf("Port: %d\\n", ports[i]);',
         '    }',
         '    return 0;',
@@ -184,11 +206,13 @@ int main(void) {
       buggyLineNumber: 5,
       acceptedFixedLines: [
         'for (int i = 0; i < 3; i++) {',
+        'for (int i = 0; i < 3; i++) { // BUG: Laeuft auch noch fuer i == 3!',
       ],
       fullFixedCode: '''#include <stdio.h>
 
 int main(void) {
-    int ports[3] = {22, 80, 443};
+    int ports[3] = {22, 80, 443}; // Gueltige Indizes: 0, 1 und 2
+    // Richtig: Mit i < 3 stoppt die Schleife rechtzeitig nach Index 2!
     for (int i = 0; i < 3; i++) {
         printf("Port: %d\\n", ports[i]);
     }
@@ -196,70 +220,83 @@ int main(void) {
 }''',
       hints: [
         'Tipp 1: Ein Array mit 3 Plätzen hat NUR die Indizes 0, 1 und 2!',
-        'Tipp 2: Mit i <= 3 greift die Schleife am Ende auf ports[3] zu! Ändere <= in <.',
+        'Tipp 2: Ändere <= in < in Zeile 5: for (int i = 0; i < 3; i++) {',
       ],
       explanation:
           'Bei 0-basierten Arrays der Länge n lautet die Schleifenbedingung immer i < n (hier i < 3), damit bei Index 2 rechtzeitig gestoppt wird.',
       xp: 35,
     ),
-    IdePracticeExercise(
-      id: 'c7_ide1',
+    CodeLabExercise(
+      id: 'c7_lab1',
       dayNumber: 7,
-      title: 'Online-IDE Challenge: Messreihen-Auswerter & Kommando-Check',
+      title: 'Code-Labor: Messreihen-Auswertung & String-Prüfung mit strcmp()',
       scenario:
-          'Kombiniere Zahlen-Arrays und C-Strings: Berechne Durchschnitt und Höchstwert eines 5er-Messwert-Arrays und prüfe per strcmp(), ob der Benutzer den Befehl "report" eingibt!',
-      requirements: [
-        'Lege int messwerte[5] = {18, 24, 31, 19, 28}; an und berechne Summe, Maximum sowie den genauen double-Durchschnitt ((double)summe / 5).',
-        'Lies ein Befehlswort in char befehl[20]; ein (z. B. scanf("%19s", befehl);).',
-        'Gib den Bericht nur dann aus, wenn strcmp(befehl, "report") == 0 erfüllt ist, sonst gib einen freundlichen Hinweis aus!',
+          'Kombiniere Arrays und C-Strings direkt im Editor: Prüfe mit strcmp(modus, "aktiv") == 0, ob die Auswertung aktiv ist, und summiere dann alle 5 Elemente des Arrays messwerte in einer sicheren for-Schleife (i < 5) auf!',
+      checkRules: [
+        CodeCheckRule(
+          requirementLabel: 'String-Vergleich mit strcmp(modus, "aktiv") == 0 durchführen.',
+          regExpPattern: r'strcmp\s*\(\s*modus\s*,\s*"aktiv"\s*\)\s*==\s*0',
+          hintIfMissing: 'Nutze if (strcmp(modus, "aktiv") == 0) { ... }',
+        ),
+        CodeCheckRule(
+          requirementLabel: 'Sichere for-Schleife von i = 0 bis i < 5 über das Array messwerte.',
+          regExpPattern: r'for\s*\(\s*int\s+i\s*=\s*0\s*;\s*i\s*<\s*5\s*;\s*i\+\+\s*\)',
+          hintIfMissing: 'Schreibe: for (int i = 0; i < 5; i++)',
+        ),
+        CodeCheckRule(
+          requirementLabel: 'Array-Elemente messwerte[i] zur Variable summe addieren und Durchschnitt per (double)summe / 5 ausgeben.',
+          regExpPattern: r'messwerte\s*\[\s*i\s*\][\s\S]*\(\s*double\s*\)\s*summe\s*/\s*5',
+          hintIfMissing: 'Addiere summe += messwerte[i]; und berechne (double)summe / 5.',
+        ),
       ],
       starterCode: '''#include <stdio.h>
-#include <string.h>
+#include <string.h> // Fuer strcmp()
 
 int main(void) {
-    int messwerte[5] = {18, 24, 31, 19, 28};
-    char befehl[20];
+    int messwerte[5] = {18, 24, 31, 19, 28}; // 5 Messpunkte (Index 0..4)
+    char modus[16] = "aktiv";                // String inkl. Platz fuer '\\0'
+    int summe = 0;                           // Akkumulator mit 0 starten
 
-    printf("Befehl eingeben ('report' fuer Auswertung): ");
-    scanf("%19s", befehl); // %19s schuetzt das 20er-Array vor Ueberlauf!
+    // TODO 1: Pruefe mit if (strcmp(modus, "aktiv") == 0):
 
-    // TODO 1: Pruefe mit strcmp(befehl, "report") == 0
-    // TODO 2: Berechne Summe, Maximum & double-Schnitt in einer for-Schleife
+        // TODO 2: Durchlaufe messwerte mit for (int i = 0; i < 5; i++)
+        //         und addiere messwerte[i] auf summe!
+
+        // TODO 3: Berechne double schnitt = (double)summe / 5; und gib ihn mit %.2f aus!
+
 
     return 0;
 }''',
+      simulatedTerminalOutput: '''Modus 'aktiv' erkannt!
+Summe: 120 | Durchschnitt: 24.00
+
+[Prozess beendet mit Exit-Code 0]''',
       solutionCode: '''#include <stdio.h>
-#include <string.h>
+#include <string.h> // Stellt strcmp() bereit
 
 int main(void) {
-    int messwerte[5] = {18, 24, 31, 19, 28};
-    char befehl[20];
+    int messwerte[5] = {18, 24, 31, 19, 28}; // 5 Elemente auf dem Stack
+    char modus[16] = "aktiv";                // Nullterminierter C-String
+    int summe = 0;                           // Summe immer mit 0 initialisieren!
 
-    printf("Befehl eingeben ('report' fuer Auswertung): ");
-    scanf("%19s", befehl);
+    // Strings inhaltlich vergleichen (0 bedeutet: 0 Unterschiede = gleich!)
+    if (strcmp(modus, "aktiv") == 0) {
+        printf("Modus '%s' erkannt!\\n", modus);
 
-    if (strcmp(befehl, "report") == 0) {
-        int summe = 0;
-        int max_wert = messwerte[0];
-
+        // Sicher von Index 0 bis < 5 (also bis Index 4) durchlaufen
         for (int i = 0; i < 5; i++) {
-            summe += messwerte[i];
-            if (messwerte[i] > max_wert) {
-                max_wert = messwerte[i];
-            }
+            summe += messwerte[i]; // Aktuelles Element aufaddieren
         }
 
+        // Expliziter Typecast verhindert Abschneiden von Nachkommastellen
         double schnitt = (double)summe / 5;
-        printf("=== Messbericht ===\\n");
-        printf("Durchschnitt: %.2f | Spitzenwert: %d\\n", schnitt, max_wert);
-    } else {
-        printf("Unbekannter Befehl '%s' (Laenge: %d). Tipp: 'report' eingeben!\\n",
-               befehl, (int)strlen(befehl));
+        printf("Summe: %d | Durchschnitt: %.2f\\n", summe, schnitt);
     }
+
     return 0;
 }''',
       solutionExplanation:
-          'Beachte den Profi-Trick scanf("%19s", befehl): Die 19 begrenzt die Eingabe auf maximal 19 Zeichen, sodass das 20. Byte garantiert für das \'\\0\' frei bleibt!',
+          'Saubere Kombination aus Kapitel 2 ((double)-Cast), Kapitel 5 (for-Schleife) und Kapitel 7 (0-basierter Index mit < 5 sowie strcmp() == 0)!',
       xp: 50,
     ),
   ],

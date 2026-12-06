@@ -5,7 +5,6 @@ import '../data/arcade_data.dart';
 import '../data/curriculum_data.dart';
 import '../models/course_models.dart';
 import '../providers/progress_provider.dart';
-import '../utils/ide_launcher.dart';
 
 class DashboardView extends StatelessWidget {
   const DashboardView({super.key});
@@ -94,20 +93,20 @@ class DashboardView extends StatelessWidget {
                     label: const Text('C-Arcade Mini-Games'),
                   ),
                   OutlinedButton.icon(
+                    onPressed: () => progress.selectNavIndex(12),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: cs.surface.withValues(alpha: 0.45),
+                    ),
+                    icon: const Icon(Icons.percent_rounded, size: 18),
+                    label: const Text('%-Formatierer-Übersicht'),
+                  ),
+                  OutlinedButton.icon(
                     onPressed: () => progress.selectNavIndex(10),
                     style: OutlinedButton.styleFrom(
                       backgroundColor: cs.surface.withValues(alpha: 0.45),
                     ),
                     icon: const Icon(Icons.receipt_long_rounded, size: 18),
                     label: const Text('Block-125 Spickzettel'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => IdeLauncher.openOnlineIde(context),
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: cs.surface.withValues(alpha: 0.45),
-                    ),
-                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                    label: const Text('online-ide.com'),
                   ),
                 ],
               ),

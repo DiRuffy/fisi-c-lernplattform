@@ -9,6 +9,7 @@ import 'arcade_view.dart';
 import 'cheatsheet_view.dart';
 import 'dashboard_view.dart';
 import 'day_module_view.dart';
+import 'format_specifiers_view.dart';
 import 'review_view.dart';
 
 class HomeShellScreen extends StatefulWidget {
@@ -92,6 +93,7 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
             9 => const ArcadeView(),
             10 => const CheatsheetView(),
             11 => const ReviewView(),
+            12 => const FormatSpecifiersView(),
             int ch when ch >= 1 && ch <= 8 => DayModuleView(
               key: ValueKey('module_chapter_$ch'),
               dayNumber: ch,

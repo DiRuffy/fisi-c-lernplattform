@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
-import '../utils/ide_launcher.dart';
+import '../utils/clipboard_helper.dart';
 
 class CSyntaxPalette {
   final Color background;
@@ -46,7 +46,7 @@ class CSyntaxPalette {
     stdFunction: Color(0xFFFBBF24),
     stringLiteral: Color(0xFF34D399),
     numberLiteral: Color(0xFFFB923C),
-    comment: Color(0xFF64748B),
+    comment: Color(0xFF7C8EA6),
     constant: Color(0xFFF87171),
   );
 
@@ -120,6 +120,10 @@ class CSyntaxHighlighter {
     'strcpy',
     'strncpy',
     'snprintf',
+    'malloc',
+    'calloc',
+    'realloc',
+    'free',
   };
 
   static List<TextSpan> highlightLine(String line, CSyntaxPalette palette) {
@@ -170,7 +174,6 @@ class CSyntaxHighlighter {
     final len = line.length;
 
     while (i < len) {
-      // Inline-Kommentar //
       if (i + 1 < len && line[i] == '/' && line[i + 1] == '/') {
         spans.add(
           TextSpan(
@@ -183,7 +186,6 @@ class CSyntaxHighlighter {
         break;
       }
 
-      // String-Literal "..." oder Char-Literal '...'
       if (line[i] == '"' || line[i] == "'") {
         final quote = line[i];
         int end = i + 1;
@@ -208,7 +210,6 @@ class CSyntaxHighlighter {
         continue;
       }
 
-      // Zahlen-Literale
       if (_isDigit(line[i]) && (i == 0 || !_isIdentChar(line[i - 1]))) {
         int end = i + 1;
         while (end < len && (_isDigit(line[end]) || line[end] == '.' || _isAlpha(line[end]))) {
@@ -224,7 +225,6 @@ class CSyntaxHighlighter {
         continue;
       }
 
-      // Bezeichner / Schlüsselwörter
       if (_isIdentStart(line[i])) {
         int end = i + 1;
         while (end < len && _isIdentChar(line[end])) {
@@ -257,7 +257,6 @@ class CSyntaxHighlighter {
         continue;
       }
 
-      // Sonstige Zeichen (Operatoren, Klammern, Leerzeichen)
       int end = i + 1;
       while (end < len &&
           !_isIdentStart(line[end]) &&
@@ -298,7 +297,6 @@ class CCodeBlock extends StatelessWidget {
   final String code;
   final String? caption;
   final bool showLineNumbers;
-  final bool showIdeTestButton;
   final ValueChanged<int>? onLineTap;
   final int? selectedLineNumber;
   final int? highlightedSuccessLine;
@@ -309,7 +307,6 @@ class CCodeBlock extends StatelessWidget {
     required this.code,
     this.caption,
     this.showLineNumbers = true,
-    this.showIdeTestButton = false,
     this.onLineTap,
     this.selectedLineNumber,
     this.highlightedSuccessLine,
@@ -333,7 +330,6 @@ class CCodeBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Code-Block-Kopfzeile
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
@@ -356,7 +352,7 @@ class CCodeBlock extends StatelessWidget {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        'C99 / GCC',
+                        'C-Code',
                         style: AppTheme.monoStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
@@ -380,43 +376,22 @@ class CCodeBlock extends StatelessWidget {
                     ],
                   ],
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextButton.icon(
-                      onPressed: () => IdeLauncher.copyCode(context, code),
-                      style: TextButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      ),
-                      icon: const Icon(Icons.copy_rounded, size: 15),
-                      label: const Text(
-                        'Code kopieren',
-                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                    if (showIdeTestButton) ...[
-                      const SizedBox(width: 4),
-                      FilledButton.tonalIcon(
-                        onPressed: () => IdeLauncher.copyAndOpenIde(context, code),
-                        style: FilledButton.styleFrom(
-                          visualDensity: VisualDensity.compact,
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        ),
-                        icon: const Icon(Icons.open_in_new_rounded, size: 15),
-                        label: const Text(
-                          'Im Browser testen',
-                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                    ],
-                  ],
+                TextButton.icon(
+                  onPressed: () => ClipboardHelper.copyCode(context, code),
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  ),
+                  icon: const Icon(Icons.copy_rounded, size: 15),
+                  label: const Text(
+                    'Kopieren',
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                  ),
                 ),
               ],
             ),
           ),
 
-          // Code-Zeilen
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: ConstrainedBox(
@@ -499,30 +474,6 @@ class CCodeBlock extends StatelessWidget {
               ),
             ),
           ),
-
-          if (showIdeTestButton)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-              decoration: BoxDecoration(
-                color: palette.headerBackground.withValues(alpha: 0.65),
-                border: Border(top: BorderSide(color: palette.border)),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.terminal_rounded, size: 15, color: palette.typeKeyword),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Tipp: Code kopieren und direkt im Browser unter online-ide.com testen!',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: palette.lineNumber,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
         ],
       ),
     );

@@ -91,13 +91,28 @@ class SidebarNavigation extends StatelessWidget {
 
           const SizedBox(height: 4),
 
+          // %-Formatierer-Kürzel Übersicht
+          _NavTile(
+            selected: progress.selectedNavIndex == 12,
+            onTap: () => select(12),
+            leading: Icon(
+              Icons.percent_rounded,
+              size: 20,
+              color: progress.selectedNavIndex == 12 ? cs.primary : const Color(0xFF34D399),
+            ),
+            title: '%-Formatierer-Kürzel',
+            subtitle: 'Suche & Filter (%4d, %x, %.2f, %lf ...)',
+          ),
+
+          const SizedBox(height: 4),
+
           // Block-125 Spickzettel
           _NavTile(
             selected: progress.selectedNavIndex == 10,
             onTap: () => select(10),
             leading: const Text('📋', style: TextStyle(fontSize: 18)),
             title: 'Block-125 Spickzettel',
-            subtitle: 'Alle Regeln, Befehle & Tabellen',
+            subtitle: 'Alle Regeln, Stack/Heap & Muster',
           ),
 
           const SizedBox(height: 4),

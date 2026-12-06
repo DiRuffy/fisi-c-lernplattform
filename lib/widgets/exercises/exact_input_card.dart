@@ -171,7 +171,6 @@ class _ExactInputCardState extends State<ExactInputCard> {
               const SizedBox(height: 14),
               CCodeBlock(
                 code: widget.exercise.codeSnippet!,
-                showIdeTestButton: true,
               ),
             ],
 
