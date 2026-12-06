@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../data/curriculum_data.dart';
 import '../providers/progress_provider.dart';
 import '../utils/ide_launcher.dart';
 
@@ -20,7 +21,7 @@ class TopProgressHeader extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: const Text('Gesamten Lernfortschritt zurücksetzen?'),
         content: const Text(
-          'Möchtest du wirklich alle abgeschlossenen Tage, gelösten Übungen, XP-Punkte und deinen Streak unwiderruflich auf 0 zurücksetzen?',
+          'Möchtest du wirklich alle abgeschlossenen Kapitel, gelösten Aufgaben, Trophäen, Highscores und XP auf 0 zurücksetzen?',
         ),
         actions: [
           TextButton(
@@ -77,7 +78,6 @@ class TopProgressHeader extends StatelessWidget {
           spacing: 12,
           runSpacing: 10,
           children: [
-            // Links: Drawer-Button (mobil) + Kurs-Titel / Gesamtfortschritt
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -123,10 +123,10 @@ class TopProgressHeader extends StatelessWidget {
                           children: [
                             Text(
                               isCompactLayout
-                                  ? 'FiSi C-Lernkurs'
-                                  : 'Grundlagen Programmieren mit C (FiSi)',
+                                  ? '125 Grundlagen C'
+                                  : '125 Grundlagen Programmieren mit C',
                               style: const TextStyle(
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w800,
                                 fontSize: 14.5,
                               ),
                             ),
@@ -154,7 +154,7 @@ class TopProgressHeader extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
-                                  '${progress.overallPercentage}% (${progress.completedDaysCount}/10 Tage)',
+                                  '${progress.overallPercentage}% (${progress.completedDaysCount}/${CurriculumData.totalDays} Kap.)',
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: cs.onSurfaceVariant,
@@ -172,12 +172,31 @@ class TopProgressHeader extends StatelessWidget {
               ],
             ),
 
-            // Rechts: Gamification-Badges + C-Compiler öffnen + Theme + Reset
+            // Rechts: Combo + XP/Rang + Streak + Arcade + C-Compiler + Theme + Reset
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 8,
               runSpacing: 6,
               children: [
+                if (progress.currentCombo >= 2)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFF59E0B), Color(0xFFEF4444)],
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '⚡ ${progress.currentCombo}x Combo!',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+
                 // XP & Lern-Rang Badge
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -234,7 +253,7 @@ class TopProgressHeader extends StatelessWidget {
                   ),
                 ),
 
-                // Pflicht-Button: Externe Online-IDE öffnen
+                // Externe Online-IDE öffnen
                 FilledButton.icon(
                   onPressed: () => IdeLauncher.openOnlineIde(context),
                   style: FilledButton.styleFrom(
@@ -248,7 +267,6 @@ class TopProgressHeader extends StatelessWidget {
                   ),
                 ),
 
-                // Dark/Light-Theme Umschalter
                 IconButton(
                   onPressed: progress.toggleTheme,
                   tooltip: progress.isDarkMode
@@ -262,7 +280,6 @@ class TopProgressHeader extends StatelessWidget {
                   ),
                 ),
 
-                // Fortschritt zurücksetzen
                 IconButton(
                   onPressed: () => _confirmGlobalReset(context, progress),
                   tooltip: 'Gesamten Fortschritt zurücksetzen',

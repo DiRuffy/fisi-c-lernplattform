@@ -77,7 +77,7 @@ class ReviewView extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Aktuell stehen keine falsch beantworteten Aufgaben auf deiner Wiederholungsliste. Arbeite weiter im 10-Tage-Lernpfad!',
+                    'Aktuell stehen keine falsch beantworteten Aufgaben auf deiner Wiederholungsliste. Arbeite weiter in den 8 Kapiteln oder hol dir Highscores in der C-Arcade!',
                     style: TextStyle(
                       fontSize: 14.5,
                       color: cs.onSurfaceVariant,
@@ -89,7 +89,7 @@ class ReviewView extends StatelessWidget {
                     onPressed: () =>
                         progress.selectNavIndex(progress.recommendedNextDay),
                     icon: const Icon(Icons.play_arrow_rounded),
-                    label: Text('Zu Tag ${progress.recommendedNextDay} wechseln'),
+                    label: Text('Zu Kapitel ${progress.recommendedNextDay} wechseln'),
                   ),
                 ],
               ),
@@ -103,7 +103,7 @@ class ReviewView extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(left: 4, bottom: 6),
                   child: Text(
-                    'Aus Tag ${reviewList[i].dayNumber}',
+                    'Aus Kapitel ${reviewList[i].dayNumber}',
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 12.5,

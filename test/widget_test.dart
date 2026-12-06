@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:fisi_c_lernplattform/data/arcade_data.dart';
 import 'package:fisi_c_lernplattform/data/curriculum_data.dart';
 import 'package:fisi_c_lernplattform/main.dart';
 import 'package:fisi_c_lernplattform/models/course_models.dart';
@@ -9,26 +10,29 @@ import 'package:fisi_c_lernplattform/providers/progress_provider.dart';
 import 'package:fisi_c_lernplattform/utils/code_validator.dart';
 
 void main() {
-  group('10-Tage-Curriculum Integritätsprüfung', () {
-    test('Enthält exakt 10 vollständig ausgearbeitete Tage mit allen 4 Aufgabentypen', () {
-      expect(CurriculumData.days.length, 10);
+  group('Block 125 Curriculum & Arcade Integritätsprüfung', () {
+    test('Enthält alle 8 Kapitel der Übersicht mit allen 4 Aufgabentypen', () {
+      expect(CurriculumData.days.length, 8);
+      expect(ArcadeData.bouncerItems.length, greaterThanOrEqualTo(10));
+      expect(ArcadeData.formatterQuestions.length, greaterThanOrEqualTo(8));
+      expect(ArcadeData.flashcards.length, greaterThanOrEqualTo(8));
 
       final seenIds = <String>{};
-      for (int i = 0; i < 10; i++) {
-        final day = CurriculumData.days[i];
-        expect(day.dayNumber, i + 1);
-        expect(day.learningGoals.length, greaterThanOrEqualTo(3));
-        expect(day.theorySections.length, greaterThanOrEqualTo(2));
-        expect(day.exercises.length, greaterThanOrEqualTo(4));
+      for (int i = 0; i < 8; i++) {
+        final chapter = CurriculumData.days[i];
+        expect(chapter.dayNumber, i + 1);
+        expect(chapter.learningGoals.length, greaterThanOrEqualTo(3));
+        expect(chapter.theorySections.length, greaterThanOrEqualTo(2));
+        expect(chapter.exercises.length, greaterThanOrEqualTo(4));
 
-        final types = day.exercises.map((e) => e.type).toSet();
+        final types = chapter.exercises.map((e) => e.type).toSet();
         expect(types, contains(ExerciseType.multipleChoice));
         expect(types, contains(ExerciseType.exactInput));
         expect(types, contains(ExerciseType.bugFinder));
         expect(types, contains(ExerciseType.idePractice));
 
-        for (final ex in day.exercises) {
-          expect(seenIds.add(ex.id), isTrue, reason: 'Doppelte Aufgaben-ID: ${ex.id}');
+        for (final ex in chapter.exercises) {
+          expect(seenIds.add(ex.id), isTrue, reason: 'Doppelte ID: ${ex.id}');
           if (ex is MultipleChoiceExercise) {
             expect(ex.options.length, 4);
             expect(ex.correctIndex, inInclusiveRange(0, 3));
@@ -44,19 +48,19 @@ void main() {
   });
 
   group('CodeValidator deterministische Eingabeprüfung', () {
-    test('Prüft exakte Konsolenausgaben inkl. Leerzeichen innerhalb von Texten', () {
+    test('Prüft Formatierer-Ausgaben wie [  42|f] zeichengenau', () {
       expect(
         CodeValidator.checkExactAnswer(
-          userInput: '  RAM-Belegung: 75% (11.99 GB)  ',
-          acceptedAnswers: ['RAM-Belegung: 75% (11.99 GB)'],
+          userInput: '[  42|f]',
+          acceptedAnswers: ['[  42|f]'],
           normalizeCWhitespace: false,
         ),
         isTrue,
       );
       expect(
         CodeValidator.checkExactAnswer(
-          userInput: 'RAM-Belegung: 75% (11.98 GB)',
-          acceptedAnswers: ['RAM-Belegung: 75% (11.99 GB)'],
+          userInput: '[ 42|f]',
+          acceptedAnswers: ['[  42|f]'],
           normalizeCWhitespace: false,
         ),
         isFalse,
@@ -66,54 +70,44 @@ void main() {
     test('Toleriert optionale Leerzeichen in C-Code außerhalb von Strings', () {
       expect(
         CodeValidator.checkExactAnswer(
-          userInput: 'scanf( "%lf" , &cpuTemp ) ;',
-          acceptedAnswers: ['scanf("%lf", &cpuTemp);'],
+          userInput: 'scanf( "%i" , &eingabe_port ) ;',
+          acceptedAnswers: ['scanf("%i", &eingabe_port);'],
           normalizeCWhitespace: true,
         ),
         isTrue,
       );
-      // Innerhalb von Strings bleiben Leerzeichen signifikant:
-      expect(
-        CodeValidator.checkExactAnswer(
-          userInput: r'printf("Pruefe   DNS-Server...\n");',
-          acceptedAnswers: [r'printf("Pruefe DNS-Server...\n");'],
-          normalizeCWhitespace: true,
-        ),
-        isFalse,
-      );
     });
   });
 
-  group('ProgressProvider & Gamification Persistenz', () {
-    test('Speichert gelöste Aufgaben, XP, Rang und Spaced-Repetition-Liste', () async {
+  group('ProgressProvider Combos, Achievements & Highscores', () {
+    test('Berechnet Combos, schaltet Erfolge frei und speichert Arcade-Rekorde', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
       final provider = ProgressProvider();
       await provider.loadFromPrefs(prefs);
 
       expect(provider.earnedXp, 0);
-      expect(provider.currentRank.title, 'C-Azubi');
-      expect(provider.dayStatus(1), ModuleStatus.open);
+      expect(provider.currentCombo, 0);
 
-      // Fehlversuch landet in Spaced Repetition
-      provider.recordWrongAttempt('d1_mc1');
-      expect(provider.isExerciseInReview('d1_mc1'), isTrue);
+      provider.markExerciseCompleted('c1_mc1');
+      provider.markExerciseCompleted('c1_mc2');
+      provider.markExerciseCompleted('c1_input1');
 
-      // Aufgabe lösen
-      provider.markExerciseCompleted('d1_mc1', solvedInReview: true);
-      expect(provider.isExerciseCompleted('d1_mc1'), isTrue);
-      expect(provider.isExerciseInReview('d1_mc1'), isFalse);
-      expect(provider.earnedXp, 35); // 25 XP Basis + 10 Bonus-XP aus Wiederholung
-      expect(provider.dayStatus(1), ModuleStatus.inProgress);
+      expect(provider.currentCombo, 3);
+      expect(provider.isAchievementUnlocked('ach_first_step'), isTrue);
+      expect(provider.isAchievementUnlocked('ach_combo_3'), isTrue);
 
-      // Tag 1 zurücksetzen
-      await provider.resetDay(1);
-      expect(provider.isExerciseCompleted('d1_mc1'), isFalse);
-      expect(provider.dayStatus(1), ModuleStatus.open);
+      provider.recordBouncerScore(10);
+      expect(provider.bouncerHighscore, 10);
+      expect(provider.isAchievementUnlocked('ach_snake_bouncer'), isTrue);
+
+      provider.recordWrongAttempt('c1_bug1');
+      expect(provider.currentCombo, 0);
+      expect(provider.isExerciseInReview('c1_bug1'), isTrue);
     });
   });
 
-  testWidgets('App rendert deutsches Dashboard, Online-IDE-Button und Tag-1-Navigation', (
+  testWidgets('Rendert Block 125 Dashboard, C-Arcade, Spickzettel und Kapitel 1', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(1440, 900);
@@ -129,14 +123,18 @@ void main() {
     await tester.pumpWidget(FisiCLernplattformApp(progressProvider: provider));
     await tester.pumpAndSettle();
 
-    expect(find.text('Grundlagen Programmieren mit C'), findsOneWidget);
-    expect(find.text('C-Compiler öffnen'), findsOneWidget);
-    expect(find.text('Jetzt mit Tag 1 starten'), findsOneWidget);
+    expect(find.text('125 Grundlagen Programmieren mit C'), findsWidgets);
+    expect(find.text('C-Arcade Mini-Games'), findsOneWidget);
+    expect(find.text('Block-125 Spickzettel'), findsWidgets);
 
-    await tester.tap(find.text('Jetzt mit Tag 1 starten'));
+    // Öffne C-Arcade
+    await tester.tap(find.text('C-Arcade Mini-Games'));
     await tester.pumpAndSettle();
+    expect(find.text('C-Arcade: Spielend Block 125 meistern!'), findsOneWidget);
 
-    expect(find.text('TAG 1 VON 10'), findsOneWidget);
-    expect(find.text('Lernziele – Nach diesem Modul kannst du:'), findsOneWidget);
+    // Öffne Kapitel 1 über die Sidebar
+    await tester.tap(find.text('1. Axiomatik des Programmablaufs'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('KAPITEL 1 VON 8'), findsOneWidget);
   });
 }

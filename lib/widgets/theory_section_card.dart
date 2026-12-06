@@ -139,6 +139,10 @@ class _CalloutBox extends StatelessWidget {
         isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
         Icons.dns_rounded,
       ),
+      CalloutType.funFact => (
+        isDark ? const Color(0xFFC084FC) : const Color(0xFF7E22CE),
+        Icons.auto_awesome_rounded,
+      ),
     };
 
     return Container(

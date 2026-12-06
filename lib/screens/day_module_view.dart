@@ -29,9 +29,9 @@ class _DayModuleViewState extends State<DayModuleView> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Tag ${day.dayNumber} zurücksetzen?'),
+        title: Text('Kapitel ${day.dayNumber} zurücksetzen?'),
         content: Text(
-          'Möchtest du alle gelösten Aufgaben für „Tag ${day.dayNumber}: ${day.title}“ zurücksetzen, um dieses Tagesmodul komplett neu durchzuarbeiten?',
+          'Möchtest du alle gelösten Aufgaben für „${day.title}“ zurücksetzen, um dieses Kapitel nochmals frisch zu spielen?',
         ),
         actions: [
           TextButton(
@@ -40,7 +40,7 @@ class _DayModuleViewState extends State<DayModuleView> {
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Modul zurücksetzen'),
+            child: const Text('Kapitel zurücksetzen'),
           ),
         ],
       ),
@@ -50,7 +50,7 @@ class _DayModuleViewState extends State<DayModuleView> {
       await progress.resetDay(day.dayNumber);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Tag ${day.dayNumber} wurde zurückgesetzt.')),
+          SnackBar(content: Text('Kapitel ${day.dayNumber} wurde zurückgesetzt.')),
         );
       }
     }
@@ -62,6 +62,7 @@ class _DayModuleViewState extends State<DayModuleView> {
     final day = CurriculumData.getDay(widget.dayNumber);
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final totalDays = CurriculumData.totalDays;
 
     final status = progress.dayStatus(day.dayNumber);
     final statusLabel = progress.dayStatusLabel(day.dayNumber);
@@ -77,7 +78,6 @@ class _DayModuleViewState extends State<DayModuleView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Tagesmodul-Kopfkarte
         Card(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -102,7 +102,7 @@ class _DayModuleViewState extends State<DayModuleView> {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            'TAG ${day.dayNumber} VON 10',
+                            '${day.emoji} KAPITEL ${day.dayNumber} VON $totalDays · BLOCK 125',
                             style: TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 12,
@@ -153,7 +153,7 @@ class _DayModuleViewState extends State<DayModuleView> {
                       TextButton.icon(
                         onPressed: () => _confirmResetModule(context, progress, day),
                         icon: const Icon(Icons.restart_alt_rounded, size: 18),
-                        label: const Text('Modul zurücksetzen'),
+                        label: const Text('Kapitel zurücksetzen'),
                       ),
                   ],
                 ),
@@ -183,11 +183,11 @@ class _DayModuleViewState extends State<DayModuleView> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.lan_rounded, size: 18, color: cs.primary),
+                      Icon(Icons.rocket_launch_rounded, size: 18, color: cs.primary),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'FiSi-Praxisfokus: ${day.fisiFocus}',
+                          'Fokus: ${day.fisiFocus}',
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
@@ -229,7 +229,7 @@ class _DayModuleViewState extends State<DayModuleView> {
 
         const SizedBox(height: 16),
 
-        // Lernziele ("Nach diesem Modul kannst du...")
+        // Lernziele
         Card(
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -242,7 +242,7 @@ class _DayModuleViewState extends State<DayModuleView> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Lernziele – Nach diesem Modul kannst du:',
+                        'Lernziele – Nach diesem Kapitel kannst du:',
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -282,7 +282,6 @@ class _DayModuleViewState extends State<DayModuleView> {
 
         const SizedBox(height: 18),
 
-        // Schnellfilter: Komplettes Modul / Theorie / Übungen + Online-IDE Link
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -293,7 +292,7 @@ class _DayModuleViewState extends State<DayModuleView> {
               segments: [
                 const ButtonSegment(
                   value: _ModuleSectionFilter.all,
-                  label: Text('Komplettes Modul'),
+                  label: Text('Komplettes Kapitel'),
                   icon: Icon(Icons.view_agenda_rounded, size: 17),
                 ),
                 ButtonSegment(
@@ -303,7 +302,7 @@ class _DayModuleViewState extends State<DayModuleView> {
                 ),
                 ButtonSegment(
                   value: _ModuleSectionFilter.exercisesOnly,
-                  label: Text('Übungen (${day.exercises.length})'),
+                  label: Text('Challenges (${day.exercises.length})'),
                   icon: const Icon(Icons.fitness_center_rounded, size: 17),
                 ),
               ],
@@ -318,7 +317,6 @@ class _DayModuleViewState extends State<DayModuleView> {
           ],
         ),
 
-        // Theorie-Sektion
         if (_filter != _ModuleSectionFilter.exercisesOnly) ...[
           const SizedBox(height: 22),
           Row(
@@ -327,7 +325,7 @@ class _DayModuleViewState extends State<DayModuleView> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Micro-Learning: Theorie & FiSi-Praxiswissen',
+                  'Wissen kompakt & anschaulich erklärt',
                   style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
@@ -340,16 +338,15 @@ class _DayModuleViewState extends State<DayModuleView> {
           ],
         ],
 
-        // Übungs-Sektion (alle 4 Aufgabentypen!)
         if (_filter != _ModuleSectionFilter.theoryOnly) ...[
           const SizedBox(height: 12),
           Row(
             children: [
-              Icon(Icons.psychology_rounded, color: cs.primary, size: 24),
+              Icon(Icons.videogame_asset_rounded, color: cs.primary, size: 24),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Interaktive Aufgaben (${day.exercises.length} Übungen zu Tag ${day.dayNumber})',
+                  'Interaktive Challenges (${day.exercises.length} Aufgaben · Serie aufbauen für Bonus-XP!)',
                   style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
@@ -368,7 +365,6 @@ class _DayModuleViewState extends State<DayModuleView> {
 
         const SizedBox(height: 12),
 
-        // Fuß-Navigation zwischen den Tagen
         Card(
           child: Padding(
             padding: const EdgeInsets.all(18),
@@ -382,7 +378,7 @@ class _DayModuleViewState extends State<DayModuleView> {
                   OutlinedButton.icon(
                     onPressed: () => progress.selectNavIndex(day.dayNumber - 1),
                     icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                    label: Text('Tag ${day.dayNumber - 1}'),
+                    label: Text('Kapitel ${day.dayNumber - 1}'),
                   )
                 else
                   OutlinedButton.icon(
@@ -390,17 +386,17 @@ class _DayModuleViewState extends State<DayModuleView> {
                     icon: const Icon(Icons.dashboard_rounded, size: 18),
                     label: const Text('Zurück zum Dashboard'),
                   ),
-                if (day.dayNumber < 10)
+                if (day.dayNumber < totalDays)
                   FilledButton.icon(
                     onPressed: () => progress.selectNavIndex(day.dayNumber + 1),
                     icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                    label: Text('Weiter zu Tag ${day.dayNumber + 1}'),
+                    label: Text('Weiter zu Kapitel ${day.dayNumber + 1}'),
                   )
                 else
                   FilledButton.icon(
-                    onPressed: () => progress.selectNavIndex(0),
-                    icon: const Icon(Icons.emoji_events_rounded, size: 18),
-                    label: const Text('Kurs-Übersicht & Abschluss-Status'),
+                    onPressed: () => progress.selectNavIndex(9),
+                    icon: const Icon(Icons.sports_esports_rounded, size: 18),
+                    label: const Text('Ab in die C-Arcade!'),
                   ),
               ],
             ),

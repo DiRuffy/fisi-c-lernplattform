@@ -2,6 +2,7 @@ enum CalloutType {
   merksatz,
   stolperfalle,
   fisiPraxis,
+  funFact,
 }
 
 enum ModuleStatus {
@@ -51,7 +52,7 @@ class McOption {
 
 sealed class Exercise {
   final String id;
-  final int dayNumber;
+  final int dayNumber; // Entspricht Kapitel 1..8 aus Übersicht 125
   final String title;
   final int xp;
 
@@ -65,10 +66,10 @@ sealed class Exercise {
   ExerciseType get type;
 
   String get typeLabel => switch (type) {
-    ExerciseType.multipleChoice => 'Multiple-Choice',
-    ExerciseType.exactInput => 'Output & Lückentext',
+    ExerciseType.multipleChoice => 'Quiz-Check',
+    ExerciseType.exactInput => 'Code & Output-Rätsel',
     ExerciseType.bugFinder => 'Finde den Bug!',
-    ExerciseType.idePractice => 'Online-IDE Praxis',
+    ExerciseType.idePractice => 'Online-IDE Challenge',
   };
 }
 
@@ -127,9 +128,7 @@ class ExactInputExercise extends Exercise {
 class BugFinderExercise extends Exercise {
   final String instructions;
   final List<String> buggyLines;
-  /// 1-basierte Zeilennummer des Bugs im Code
   final int buggyLineNumber;
-  /// Akzeptierte korrigierte Varianten der fehlerhaften Zeile (oder des Ausdrucks)
   final List<String> acceptedFixedLines;
   final String fullFixedCode;
   final List<String> hints;
@@ -179,7 +178,8 @@ class IdePracticeExercise extends Exercise {
 }
 
 class CourseDay {
-  final int dayNumber;
+  final int dayNumber; // Kapitelnummer 1..8
+  final String emoji;
   final String title;
   final String subtitle;
   final String fisiFocus;
@@ -190,10 +190,11 @@ class CourseDay {
 
   const CourseDay({
     required this.dayNumber,
+    required this.emoji,
     required this.title,
     required this.subtitle,
     required this.fisiFocus,
-    this.estimatedMinutes = 45,
+    this.estimatedMinutes = 35,
     required this.learningGoals,
     required this.theorySections,
     required this.exercises,
@@ -215,5 +216,61 @@ class LearnerRank {
     required this.minXp,
     this.nextRankXp,
     this.nextRankTitle,
+  });
+}
+
+class Achievement {
+  final String id;
+  final String emoji;
+  final String title;
+  final String description;
+
+  const Achievement({
+    required this.id,
+    required this.emoji,
+    required this.title,
+    required this.description,
+  });
+}
+
+class VariableBouncerItem {
+  final String identifier;
+  final bool isValidAndClean;
+  final String reason;
+
+  const VariableBouncerItem({
+    required this.identifier,
+    required this.isValidAndClean,
+    required this.reason,
+  });
+}
+
+class FormatterSprintQuestion {
+  final String task;
+  final String exampleCode;
+  final List<String> choices;
+  final int correctIndex;
+  final String tip;
+
+  const FormatterSprintQuestion({
+    required this.task,
+    required this.exampleCode,
+    required this.choices,
+    required this.correctIndex,
+    required this.tip,
+  });
+}
+
+class FlashcardItem {
+  final String chapterTag;
+  final String frontQuestion;
+  final String backAnswer;
+  final String? codeHint;
+
+  const FlashcardItem({
+    required this.chapterTag,
+    required this.frontQuestion,
+    required this.backAnswer,
+    this.codeHint,
   });
 }

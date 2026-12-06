@@ -26,7 +26,7 @@ class SidebarNavigation extends StatelessWidget {
     }
 
     return Container(
-      width: 295,
+      width: 300,
       decoration: BoxDecoration(
         color: theme.cardTheme.color,
         border: Border(
@@ -39,7 +39,7 @@ class SidebarNavigation extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             child: Text(
-              'NAVIGATION',
+              'DEIN COCKPIT',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
@@ -50,7 +50,6 @@ class SidebarNavigation extends StatelessWidget {
           ),
           const SizedBox(height: 6),
 
-          // Dashboard-Eintrag
           _NavTile(
             selected: progress.selectedNavIndex == 0,
             onTap: () => select(0),
@@ -59,14 +58,51 @@ class SidebarNavigation extends StatelessWidget {
               size: 20,
               color: progress.selectedNavIndex == 0 ? cs.primary : cs.onSurfaceVariant,
             ),
-            title: 'Dashboard & Fortschritt',
+            title: 'Dashboard & Trophäen',
             subtitle:
                 '${progress.solvedExercisesCount} / ${progress.totalExercisesCount} Aufgaben gelöst',
           ),
 
           const SizedBox(height: 4),
 
-          // Spaced Repetition / Fehler-Training
+          // C-Arcade Mini-Games!
+          _NavTile(
+            selected: progress.selectedNavIndex == 9,
+            onTap: () => select(9),
+            leading: const Text('🎮', style: TextStyle(fontSize: 18)),
+            title: 'C-Arcade (Mini-Games)',
+            subtitle: 'Türsteher, Formatierer-Sprint & Karten',
+            trailing: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(
+                color: const Color(0xFFC084FC).withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(99),
+              ),
+              child: const Text(
+                'NEU',
+                style: TextStyle(
+                  color: Color(0xFFC084FC),
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 4),
+
+          // Block-125 Spickzettel
+          _NavTile(
+            selected: progress.selectedNavIndex == 10,
+            onTap: () => select(10),
+            leading: const Text('📋', style: TextStyle(fontSize: 18)),
+            title: 'Block-125 Spickzettel',
+            subtitle: 'Alle Regeln, Befehle & Tabellen',
+          ),
+
+          const SizedBox(height: 4),
+
+          // Fehler-Training
           _NavTile(
             selected: progress.selectedNavIndex == 11,
             onTap: () => select(11),
@@ -75,10 +111,10 @@ class SidebarNavigation extends StatelessWidget {
               size: 20,
               color: reviewCount > 0 ? const Color(0xFFF59E0B) : cs.onSurfaceVariant,
             ),
-            title: 'Wiederholung & Fehler-Training',
+            title: 'Fehler-Training (+Bonus-XP)',
             subtitle: reviewCount == 0
-                ? 'Aktuell keine offenen Fehler'
-                : '$reviewCount Aufgabe(n) zur Wiederholung',
+                ? 'Keine offenen Fehler – sauber!'
+                : '$reviewCount Aufgabe(n) bereit zum Knacken',
             trailing: reviewCount > 0
                 ? Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
@@ -109,19 +145,19 @@ class SidebarNavigation extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '10-TAGE-CURRICULUM',
+                    'BLOCK 125 · DIE 8 KAPITEL',
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 1.1,
+                      letterSpacing: 1.0,
                       color: cs.onSurfaceVariant,
                     ),
                   ),
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  '${progress.completedDaysCount}/10 ✓',
+                  '${progress.completedDaysCount}/${CurriculumData.totalDays} ✓',
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
@@ -133,7 +169,6 @@ class SidebarNavigation extends StatelessWidget {
           ),
           const SizedBox(height: 6),
 
-          // Tage 1 bis 10
           for (final day in CurriculumData.days)
             Padding(
               padding: const EdgeInsets.only(bottom: 5),
@@ -239,8 +274,8 @@ class _DayNavTile extends StatelessWidget {
 
     final Widget statusBadge = switch (status) {
       ModuleStatus.completed => Container(
-        width: 26,
-        height: 26,
+        width: 28,
+        height: 28,
         decoration: const BoxDecoration(
           color: Color(0xFF10B981),
           shape: BoxShape.circle,
@@ -248,39 +283,25 @@ class _DayNavTile extends StatelessWidget {
         child: const Icon(Icons.check_rounded, size: 16, color: Colors.white),
       ),
       ModuleStatus.inProgress => Container(
-        width: 26,
-        height: 26,
+        width: 28,
+        height: 28,
         decoration: BoxDecoration(
           color: const Color(0xFFF59E0B).withValues(alpha: 0.18),
           shape: BoxShape.circle,
           border: Border.all(color: const Color(0xFFF59E0B), width: 1.6),
         ),
         alignment: Alignment.center,
-        child: Text(
-          '${day.dayNumber}',
-          style: const TextStyle(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFFF59E0B),
-          ),
-        ),
+        child: Text(day.emoji, style: const TextStyle(fontSize: 13)),
       ),
       ModuleStatus.open => Container(
-        width: 26,
-        height: 26,
+        width: 28,
+        height: 28,
         decoration: BoxDecoration(
           color: cs.surfaceContainerHighest.withValues(alpha: 0.6),
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,
-        child: Text(
-          '${day.dayNumber}',
-          style: TextStyle(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w700,
-            color: cs.onSurfaceVariant,
-          ),
-        ),
+        child: Text(day.emoji, style: const TextStyle(fontSize: 13)),
       ),
     };
 
@@ -310,7 +331,7 @@ class _DayNavTile extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Tag ${day.dayNumber}: ${day.title}',
+                          day.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -321,7 +342,7 @@ class _DayNavTile extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '$solvedCount/${day.exercises.length} Übungen · ${(progressFraction * 100).round()}%',
+                          '$solvedCount/${day.exercises.length} Challenges · ${(progressFraction * 100).round()}%',
                           style: TextStyle(
                             fontSize: 11,
                             color: cs.onSurfaceVariant,
